@@ -49,6 +49,7 @@ export const site = {
         id: 'phi',
         name: 'Phi',
         mark: 'φ',
+        repo: 'https://github.com/jamesfang87/Phi-Programming-Lang',
         emphasis: ['modern programming language'],
         description:
           'Phi is a modern programming language inspired by Hylo and Rust, built around mutable value semantics.',
@@ -56,6 +57,7 @@ export const site = {
       {
         id: 'nanojax',
         name: 'NanoJAX',
+        repo: 'https://github.com/jamesfang87/NanoJAX',
         emphasis: ['autodiff library'],
         description:
           'NanoJAX is a lightweight autodiff library, plus tensors, neural networks, optimizers, and dataset loaders.',

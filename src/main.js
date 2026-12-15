@@ -127,6 +127,9 @@ function renderProjects() {
                 </div>
                 <div class="copy-measure" data-copy-measure aria-hidden="true"></div>
                 <div class="copy-live" data-copy-live aria-hidden="true"></div>
+                <div class="projects-links" data-projects-links>
+                  ${projects.items.map((item, i) => `<a class="project-link${i === 0 ? ' is-active' : ''}" data-project-link="${i}" href="${esc(item.repo)}" target="_blank" rel="noopener noreferrer"${i === 0 ? '' : ' tabindex="-1"'}><span>${esc(item.name)} on GitHub</span>${icons.arrowUpRight}</a>`).join('')}
+                </div>
               </div>
               <div class="sr-only">
                 ${projects.items.map((item) => `<h3>${esc(item.name)}</h3><p>${esc(item.description)}</p>`).join('')}
@@ -164,7 +167,7 @@ function renderMusic() {
               <p class="music-by">${esc(music.composer)}</p>
             </div>
             <a class="music-link" href="${esc(music.videoUrl)}" target="_blank" rel="noopener noreferrer">
-              <span>Watch on YouTube</span>${icons.arrowUpRight}
+              <span>Watch me on YouTube</span>${icons.arrowUpRight}
             </a>
           </div>
           <div class="music-stage" data-music-deck>
@@ -287,6 +290,7 @@ function init() {
   const projectsCopy = app.querySelector('[data-projects-copy]');
   const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
   const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
+  const projectLinks = [...app.querySelectorAll('[data-project-link]')];
   let projectsWasInView = false;
   const updateProjectsScroll = () => {
     if (!projectsTrack) return;
@@ -296,6 +300,12 @@ function init() {
     const p = clamp(-rect.top / span, 0, 1);
     projectsGlyph?.setProgress(p);
     projectsText?.setProgress(p);
+    const activeProject = p >= 0.5 ? 1 : 0;
+    projectLinks.forEach((link, i) => {
+      const on = i === activeProject;
+      link.classList.toggle('is-active', on);
+      link.tabIndex = on ? 0 : -1;
+    });
 
     const settle = smoothstep(0.44, 0.94, p);
     let shift = 0;
