@@ -1115,6 +1115,24 @@ section[id] {
   height: 14px;
 }
 
+.project-link--glyph {
+  align-items: baseline;
+}
+
+.project-link--glyph span {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 0.8;
+  color: var(--accent);
+  transform: translateY(0.04em);
+}
+
+.project-link--glyph:hover span {
+  color: var(--accent-strong);
+}
+
 .project-link:hover {
   color: var(--accent-strong);
   border-color: var(--accent);

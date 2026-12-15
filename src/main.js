@@ -128,7 +128,7 @@ function renderProjects() {
                 <div class="copy-measure" data-copy-measure aria-hidden="true"></div>
                 <div class="copy-live" data-copy-live aria-hidden="true"></div>
                 <div class="projects-links" data-projects-links>
-                  ${projects.items.map((item, i) => `<a class="project-link${i === 0 ? ' is-active' : ''}" data-project-link="${i}" href="${esc(item.repo)}" target="_blank" rel="noopener noreferrer"${i === 0 ? '' : ' tabindex="-1"'}><span>${esc(item.name)} on GitHub</span>${icons.arrowUpRight}</a>`).join('')}
+                  ${projects.items.map((item, i) => `<a class="project-link${item.mark ? ' project-link--glyph' : ''}${i === 0 ? ' is-active' : ''}" data-project-link="${i}" href="${esc(item.repo)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(item.name)} on GitHub"${i === 0 ? '' : ' tabindex="-1"'}><span>${item.mark ? esc(item.mark) : `${esc(item.name)} on GitHub`}</span>${icons.arrowUpRight}</a>`).join('')}
                 </div>
               </div>
               <div class="sr-only">
