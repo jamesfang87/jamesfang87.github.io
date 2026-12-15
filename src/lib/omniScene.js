@@ -409,9 +409,8 @@ export class SinglePersonScene {
       if (!this.dragging || ev.pointerId !== id) return;
       const dx = ev.clientX - lx, dy = ev.clientY - ly;
       lx = ev.clientX; ly = ev.clientY;
-      const lim = this.variants[this.variant].orbit || { yaw: 0.5, pitchMin: -0.12, pitchMax: 0.28 };
-      this.yawTarget = clamp(this.yawTarget - dx * 0.0042, -lim.yaw, lim.yaw);
-      this.pitchTarget = clamp(this.pitchTarget + dy * 0.0026, lim.pitchMin, lim.pitchMax);
+      this.yawTarget -= dx * 0.0042;
+      this.pitchTarget = clamp(this.pitchTarget + dy * 0.0026, -3.4, 3.4);
     });
     const end = (ev) => {
       if (!this.dragging) return;
@@ -545,7 +544,7 @@ export class SinglePersonScene {
     const el0 = Math.asin(oy / r);
     const sway = this.reduced ? 0 : Math.sin(this.time * 0.2) * 0.018;
     const az = az0 + this.yaw + sway;
-    const el = clamp(el0 + this.pitch, 0.03, 1.25);
+    const el = clamp(el0 + this.pitch, -1.5, 1.5);
     this.camera.position.set(
       tx + r * Math.cos(el) * Math.sin(az),
       ty + r * Math.sin(el),

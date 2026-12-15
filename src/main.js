@@ -9,8 +9,8 @@ import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
 import { HeroScene } from './lib/heroScene.js';
 import { ResearchViewer } from './lib/researchViewer.js';
-import { initPhiMorph } from './lib/phiMorph.js';
-import { initDdxMorph } from './lib/ddxMorph.js';
+import { initProjectsGlyph } from './lib/projectsGlyph.js';
+import { initProjectsText } from './lib/projectsText.js';
 import {
   escapeHtml as esc,
   prefersReducedMotion,
@@ -96,12 +96,16 @@ function highlightDescription(text, phrases = []) {
   return html;
 }
 
+function projectCopyState(item, i) {
+  return `
+    <div class="copy-state" data-copy-static-state="${i}" style="opacity:${i === 0 ? 1 : 0}">
+      <h3 class="showcase-name">${esc(item.name)}${item.mark ? `<span class="showcase-mark" aria-hidden="true">${esc(item.mark)}</span>` : ''}</h3>
+      <p class="showcase-desc">${highlightDescription(item.description, item.emphasis)}</p>
+    </div>`;
+}
+
 function renderProjects() {
   const { projects } = site;
-  const visuals = {
-    phi: '<canvas class="phi-canvas" data-phi-morph aria-hidden="true"></canvas>',
-    nanojax: '<canvas class="phi-canvas ddx-canvas" data-ddx-morph aria-hidden="true"></canvas>',
-  };
   return `
     <section class="section projects" id="projects" aria-labelledby="projects-title">
       <div class="projects-track" data-projects-track>
@@ -115,20 +119,18 @@ function renderProjects() {
               </div>
             </header>
             <div class="showcase-stage" data-showcase-stage>
-              ${projects.items
-                .map(
-                  (item, i) => `
-                  <article class="showcase${i === 0 ? ' is-active' : ''}" data-showcase data-index="${i}"${i % 2 ? ' data-flip="true"' : ''} style="opacity:${i === 0 ? 1 : 0}">
-                    <div class="showcase-visual showcase-visual--${esc(item.id)}" aria-hidden="true">
-                      ${visuals[item.id] || ''}
-                    </div>
-                    <div class="showcase-body">
-                      <h3 class="showcase-name">${esc(item.name)}${item.mark ? `<span class="showcase-mark" aria-hidden="true">${esc(item.mark)}</span>` : ''}</h3>
-                      <p class="showcase-desc">${highlightDescription(item.description, item.emphasis)}</p>
-                    </div>
-                  </article>`,
-                )
-                .join('')}
+              <div class="showcase-visual" data-projects-slot aria-hidden="true"></div>
+              <canvas class="projects-glyph-canvas" data-projects-canvas aria-hidden="true"></canvas>
+              <div class="projects-copy" data-projects-copy>
+                <div class="copy-static" data-copy-static>
+                  ${projects.items.map((item, i) => projectCopyState(item, i)).join('')}
+                </div>
+                <div class="copy-measure" data-copy-measure aria-hidden="true"></div>
+                <div class="copy-live" data-copy-live aria-hidden="true"></div>
+              </div>
+              <div class="sr-only">
+                ${projects.items.map((item) => `<h3>${esc(item.name)}</h3><p>${esc(item.description)}</p>`).join('')}
+              </div>
             </div>
           </div>
         </div>
@@ -147,6 +149,10 @@ function renderMusic() {
           <div class="music-title-row">
             <h2 class="section-title" id="music-title">${esc(music.title)}</h2>
             <span class="music-scribble" aria-hidden="true">${esc(music.scribble)}</span>
+            <span class="music-notes" aria-hidden="true">
+              <svg viewBox="0 0 24 36" fill="none"><ellipse cx="7.5" cy="28" rx="6" ry="4.6" transform="rotate(-20 7.5 28)" fill="currentColor"/><path d="M12.6 27V4.5L21 7.2v5.4l-5.7-1.7V27" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 40 36" fill="none"><ellipse cx="9" cy="28" rx="6" ry="4.6" transform="rotate(-20 9 28)" fill="currentColor"/><ellipse cx="27" cy="25" rx="6" ry="4.6" transform="rotate(-20 27 25)" fill="currentColor"/><path d="M14 27V7l18-3v21M14 12l18-3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+            </span>
           </div>
         </header>
         <div class="music-deck reveal">
@@ -274,11 +280,42 @@ function init() {
     });
   }
 
-  // ── Projects: point cloud → loop-form φ morph ──────────────────
-  const phiCanvas = app.querySelector('[data-phi-morph]');
-  const phiMorph = phiCanvas ? initPhiMorph(phiCanvas) : null;
-  const ddxCanvas = app.querySelector('[data-ddx-morph]');
-  const ddxMorph = ddxCanvas ? initDdxMorph(ddxCanvas) : null;
+  // ── Projects: scroll-driven point-cloud + text morph ────────────
+  const projectsTrack = app.querySelector('[data-projects-track]');
+  const projectsSticky = app.querySelector('[data-projects-sticky]');
+  const showcaseStage = app.querySelector('[data-showcase-stage]');
+  const projectsCopy = app.querySelector('[data-projects-copy]');
+  const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
+  const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
+  let projectsWasInView = false;
+  const updateProjectsScroll = () => {
+    if (!projectsTrack) return;
+    const stickyH = projectsSticky?.offsetHeight || window.innerHeight;
+    const span = Math.max(1, projectsTrack.offsetHeight - stickyH);
+    const rect = projectsTrack.getBoundingClientRect();
+    const p = clamp(-rect.top / span, 0, 1);
+    projectsGlyph?.setProgress(p);
+    projectsText?.setProgress(p);
+
+    const settle = smoothstep(0.44, 0.94, p);
+    let shift = 0;
+    if (window.matchMedia('(min-width: 961px)').matches && showcaseStage) {
+      const W = showcaseStage.clientWidth;
+      const gap = parseFloat(getComputedStyle(showcaseStage).columnGap || '0') || 0;
+      shift = ((W - gap) / 2 + gap) * settle;
+    }
+    if (projectsCopy) {
+      projectsCopy.style.transform = shift
+        ? `translate3d(${(-shift).toFixed(2)}px, 0, 0)`
+        : 'translate3d(0, 0, 0)';
+    }
+
+    const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.15;
+    if (inView && !projectsWasInView) {
+      projectsGlyph?.assemble();
+    }
+    projectsWasInView = inView;
+  };
 
   // ── Music: click-to-play YouTube facade (privacy-enhanced embed) ──
   const musicPlay = app.querySelector('[data-music-play]');
@@ -297,82 +334,6 @@ function init() {
       media.closest('[data-music-deck]')?.classList.add('is-playing');
     });
   }
-
-  // ── Projects: scroll morphs Phi into NanoJAX in place ──────────
-  const projectsTrack = app.querySelector('[data-projects-track]');
-  const projectsSticky = app.querySelector('[data-projects-sticky]');
-  const showcaseStage = app.querySelector('[data-showcase-stage]');
-  const showcaseSlides = [...app.querySelectorAll('[data-showcase]')];
-  const slideVisual = showcaseSlides.map((el) => el.querySelector('.showcase-visual'));
-  const slideBody = showcaseSlides.map((el) => el.querySelector('.showcase-body'));
-  const updateProjectsScroll = () => {
-    if (!projectsTrack || showcaseSlides.length < 2) return;
-    const stickyH = projectsSticky?.offsetHeight || window.innerHeight;
-    const span = Math.max(1, projectsTrack.offsetHeight - stickyH);
-    const p = clamp(-projectsTrack.getBoundingClientRect().top / span, 0, 1);
-    if (reduced) {
-      showcaseSlides.forEach((el, i) => {
-        const on = i === 0 ? p < 0.5 : p >= 0.5;
-        el.style.opacity = on ? '1' : '0';
-        el.style.transform = 'none';
-        el.style.pointerEvents = on ? 'auto' : 'none';
-        slideVisual[i] && (slideVisual[i].style.transform = 'none');
-        slideBody[i] && (slideBody[i].style.transform = 'none');
-        el.classList.toggle('is-active', on);
-      });
-      const rectR = projectsTrack.getBoundingClientRect();
-      const inViewR = rectR.top < window.innerHeight * 0.9 && rectR.bottom > window.innerHeight * 0.15;
-      const activeR = p >= 0.5 ? 1 : 0;
-      if (activeR !== lastProjectIndex) {
-        lastProjectIndex = activeR;
-        if (inViewR) (activeR === 0 ? phiMorph : ddxMorph)?.replay?.();
-      }
-      return;
-    }
-    // Text morphs into text and the point clouds morph into each other in the
-    // same slots, then the incoming slide settles into the mirrored columns.
-    const out = smoothstep(0.14, 0.63, p);
-    const inn = smoothstep(0.37, 0.86, p);
-    const settle = smoothstep(0.44, 0.94, p);
-    const s0 = showcaseSlides[0];
-    const s1 = showcaseSlides[1];
-    s0.style.opacity = (1 - out).toFixed(3);
-    s0.style.transform = 'none';
-    s1.style.opacity = inn.toFixed(3);
-    s1.style.transform = 'none';
-
-    const isWide = window.matchMedia('(min-width: 961px)').matches;
-    let flipShift = 0;
-    if (isWide && showcaseStage) {
-      const W = showcaseStage.clientWidth;
-      const gap = parseFloat(getComputedStyle(showcaseStage).columnGap || '0') || 0;
-      flipShift = ((W - gap) * 1.02) / 2 + gap;
-    }
-    const offset = flipShift * (1 - settle);
-    if (slideVisual[0]) slideVisual[0].style.transform = 'none';
-    if (slideBody[0]) slideBody[0].style.transform = 'none';
-    if (slideVisual[1]) slideVisual[1].style.transform = `translate3d(${(-offset).toFixed(2)}px, 0, 0)`;
-    if (slideBody[1]) slideBody[1].style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
-
-    const nanoOn = p >= 0.5;
-    s0.style.pointerEvents = nanoOn ? 'none' : 'auto';
-    s1.style.pointerEvents = nanoOn ? 'auto' : 'none';
-    s0.classList.toggle('is-active', !nanoOn);
-    s1.classList.toggle('is-active', nanoOn);
-
-    // Replay the scatter → glyph assembly whenever the active project changes
-    // (and the first time the section scrolls into view).
-    const rect = projectsTrack.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.15;
-    const activeIdx = nanoOn ? 1 : 0;
-    if (activeIdx !== lastProjectIndex) {
-      lastProjectIndex = activeIdx;
-      if (inView) {
-        (activeIdx === 0 ? phiMorph : ddxMorph)?.replay?.();
-      }
-    }
-  };
-  let lastProjectIndex = -1;
 
   // ── Header, active nav, hero scroll progress ───────────────────
   const header = app.querySelector('[data-header]');

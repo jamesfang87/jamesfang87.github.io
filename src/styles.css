@@ -1016,20 +1016,12 @@ section[id] {
 }
 
 .showcase-stage {
+  position: relative;
   display: grid;
-}
-
-.showcase {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: clamp(18px, 4vw, 64px);
-  will-change: opacity, transform;
-}
-
-.showcase[data-flip='true'] .showcase-visual {
-  order: 2;
+  column-gap: clamp(18px, 4vw, 64px);
+  row-gap: 4px;
 }
 
 .showcase-visual {
@@ -1040,20 +1032,67 @@ section[id] {
   background: transparent;
 }
 
-.phi-canvas {
+.projects-glyph-canvas {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: block;
   pointer-events: none;
 }
 
-.showcase-body {
+.projects-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  will-change: transform;
+}
+
+.copy-static,
+.copy-measure {
+  display: grid;
+}
+
+.copy-static > *,
+.copy-measure > * {
+  grid-area: 1 / 1;
+}
+
+.copy-static > * {
+  transition: opacity 0.12s linear;
+}
+
+.copy-state {
+  min-width: 0;
+}
+
+.copy-measure {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.copy-live {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ch-token {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 0;
+  line-height: 1;
+  white-space: pre;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
 }
 
 .showcase-name {
@@ -1134,6 +1173,32 @@ section[id] {
   color: var(--accent);
   transform: rotate(-5deg) translateY(-0.12em);
   white-space: nowrap;
+}
+
+.music-notes {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  color: var(--accent);
+  opacity: 0.85;
+  transform: rotate(6deg) translateY(-0.15em);
+}
+
+.music-notes svg {
+  height: clamp(18px, 1.9vw, 25px);
+  width: auto;
+  animation: note-bob 3.6s ease-in-out infinite;
+}
+
+.music-notes svg:nth-child(2) {
+  height: clamp(15px, 1.6vw, 21px);
+  animation-delay: -1.7s;
+  opacity: 0.75;
+}
+
+@keyframes note-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
 }
 
 .music-deck {
@@ -1904,19 +1969,17 @@ section[id] {
     padding: 0;
   }
 
-  .showcase {
+  .showcase-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    align-items: start;
   }
 
-  .showcase-visual,
-  .showcase[data-flip='true'] .showcase-visual {
-    order: 0;
+  .showcase-visual {
     height: clamp(220px, 31svh, 300px);
   }
 
-  .showcase-body {
-    padding: 0 0 12px;
+  .projects-copy {
+    transform: none !important;
   }
 }
 
@@ -1963,8 +2026,7 @@ section[id] {
     bottom: 62px;
   }
 
-  .showcase-visual,
-  .showcase[data-flip='true'] .showcase-visual {
+  .showcase-visual {
     height: clamp(200px, 27svh, 260px);
   }
 
