@@ -1119,7 +1119,8 @@ section[id] {
   align-items: baseline;
 }
 
-.project-link--glyph span {
+.project-link-glyph {
+  display: inline-block;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
@@ -1129,7 +1130,7 @@ section[id] {
   transform: translateY(0.04em);
 }
 
-.project-link--glyph:hover span {
+.project-link--glyph:hover .project-link-glyph {
   color: var(--accent-strong);
 }
 
