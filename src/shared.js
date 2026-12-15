@@ -25,7 +25,7 @@ export function renderHeader(page = 'home') {
 }
 
 export function renderConnect() {
-  const { connect, name, affiliation } = site;
+  const { connect } = site;
   return `
     <section class="connect" id="connect" aria-labelledby="connect-title">
       <div class="container">
@@ -34,7 +34,6 @@ export function renderConnect() {
           <div class="connect-copy reveal">
             <h2 class="connect-title" id="connect-title">${esc(connect.title)} <em>${esc(connect.titleItalic)}</em></h2>
             <p class="connect-intro">${esc(connect.intro)}</p>
-            <p class="connect-sig">${esc(name)} <span>·</span> ${esc(affiliation)}</p>
           </div>
           <div class="connect-links reveal" style="--reveal-delay:100ms">
             ${connect.links
