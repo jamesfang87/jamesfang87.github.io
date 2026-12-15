@@ -69,6 +69,7 @@ function renderResearch() {
               <img src="./research-scene-wide.webp" width="1781" height="854" alt="Real 3D body meshes, tinted rose and periwinkle, reconstructed in two groups inside a scanned point-cloud room. Each figure wears a small capture camera and several carry RGB coordinate axes." loading="lazy" decoding="async" />
             </picture>
             <canvas class="research-canvas" data-research-canvas aria-hidden="true"></canvas>
+            <a class="hero-credit research-credit" href="#reference" aria-label="Visualization from OmniEgoCap; see reference 1">Visualization from <span class="cite-mark">[1]</span></a>
             <div class="research-ui" data-research-ui>
               <button class="rv-play" type="button" data-rv-play aria-label="Play motion" aria-pressed="false">
                 <span class="rv-ic-play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.6c0-.8.9-1.3 1.6-.9l8 5.4c.6.4.6 1.4 0 1.8l-8 5.4c-.7.4-1.6-.1-1.6-.9V4.6Z"/></svg></span>
