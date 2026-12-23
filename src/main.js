@@ -7,6 +7,7 @@ import './styles.css';
 
 import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
+import { initProjectsGlyph } from './lib/projectsGlyph.js';
 import { initProjectsText } from './lib/projectsText.js';
 import {
   escapeHtml as esc,
@@ -87,6 +88,7 @@ function renderProjects() {
             </header>
             <div class="showcase-stage" data-showcase-stage>
               <div class="showcase-visual" data-projects-slot aria-hidden="true"></div>
+              <canvas class="projects-glyph-canvas" data-projects-canvas aria-hidden="true"></canvas>
               <div class="projects-copy" data-projects-copy>
                 <div class="copy-static" data-copy-static>
                   ${projects.items.map((item, i) => projectCopyState(item, i)).join('')}
@@ -177,12 +179,14 @@ function init() {
   app.innerHTML = renderApp(reduced);
   document.body.classList.add('is-ready');
 
-  // ── Projects: scroll-driven text morph ──────────────────────────
+  // ── Projects: scroll-driven point-cloud glyph + text morph ──────
   const projectsTrack = app.querySelector('[data-projects-track]');
   const projectsSticky = app.querySelector('[data-projects-sticky]');
   const showcaseStage = app.querySelector('[data-showcase-stage]');
   const projectsCopy = app.querySelector('[data-projects-copy]');
+  const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
   const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
+  let projectsWasInView = false;
   const projectLinks = [...app.querySelectorAll('[data-project-link]')];
   const updateProjectsScroll = () => {
     if (!projectsTrack) return;
@@ -190,6 +194,7 @@ function init() {
     const span = Math.max(1, projectsTrack.offsetHeight - stickyH);
     const rect = projectsTrack.getBoundingClientRect();
     const p = clamp(-rect.top / span, 0, 1);
+    projectsGlyph?.setProgress(p);
     projectsText?.setProgress(p);
     const activeProject = p >= 0.5 ? 1 : 0;
     projectLinks.forEach((link, i) => {
@@ -211,6 +216,11 @@ function init() {
         : 'translate3d(0, 0, 0)';
     }
 
+    const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.15;
+    if (inView && !projectsWasInView) {
+      projectsGlyph?.assemble();
+    }
+    projectsWasInView = inView;
   };
 
   // ── Music: click-to-play YouTube facade (privacy-enhanced embed) ──
