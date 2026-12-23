@@ -9,7 +9,6 @@ import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
 import { initProjectsGlyph } from './lib/projectsGlyph.js';
 import { initTextMorph } from './lib/textMorph.js';
-import { ResearchVisual } from './lib/researchVisual.js';
 import {
   escapeHtml as esc,
   prefersReducedMotion,
@@ -54,12 +53,50 @@ function renderResearch() {
                 ${states}
               </div>
             </div>
-            <div class="research-visual reveal" data-research-visual aria-hidden="true">
-              <canvas class="research-visual-canvas" data-research-canvas></canvas>
-              <div class="research-visual-tags">
-                <span class="rv-tag rv-tag--a" data-rv-tag="a">ego ↔ exo · view-invariant</span>
-                <span class="rv-tag rv-tag--b" data-rv-tag="b">signing → language</span>
-                <span class="rv-tag rv-tag--meta">fig. 02</span>
+            <div class="research-art reveal" aria-hidden="true">
+              <div class="research-art-layer" data-research-art-state="0">
+                <svg class="research-art-svg" viewBox="0 0 600 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="300" cy="96" rx="180" ry="46" stroke="rgba(241,237,229,0.13)" stroke-width="1" />
+                  <ellipse class="ra-orbit" cx="300" cy="96" rx="180" ry="46" stroke="rgba(147,174,255,0.62)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 11" />
+                  <circle cx="300" cy="96" r="32" stroke="rgba(241,237,229,0.24)" stroke-width="1" />
+                  <circle class="ra-core" cx="300" cy="96" r="15" stroke="rgba(170,190,255,0.78)" stroke-width="1.3" />
+                  <circle cx="300" cy="96" r="4.5" fill="#c3d0ff" />
+                  <path d="M172 96H268M332 96H428" stroke="rgba(147,174,255,0.28)" stroke-width="1" stroke-dasharray="2 7" />
+                  <circle cx="124" cy="96" r="11" fill="#0a0d14" stroke="#b9c7ff" stroke-width="1.3" />
+                  <circle cx="124" cy="96" r="3" fill="#93aeff" />
+                  <circle cx="476" cy="96" r="11" fill="#0a0d14" stroke="#b9c7ff" stroke-width="1.3" />
+                  <circle cx="476" cy="96" r="3" fill="#93aeff" />
+                  <text x="124" y="128" text-anchor="middle">ego</text>
+                  <text x="476" y="128" text-anchor="middle">exo</text>
+                </svg>
+                <p class="research-art-caption">ego ↔ exo · view-invariant</p>
+              </div>
+              <div class="research-art-layer" data-research-art-state="1">
+                <svg class="research-art-svg" viewBox="0 0 600 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g transform="translate(-45 0)">
+                    <path d="M215.1 139.6L200.7 131 M200.7 131L186.3 123 M186.3 123L173.3 115.8 M173.3 115.8L164.7 107.9 M215.1 139.6L205 113.7 M205 113.7L201.4 95 M201.4 95L200 79.8 M200 79.8L199.2 67.6 M215.1 139.6L215.1 109.4 M215.1 109.4L215.1 89.2 M215.1 89.2L215.1 73.4 M215.1 73.4L215.1 60.4 M215.1 139.6L225.2 111.5 M225.2 111.5L227.3 92.1 M227.3 92.1L229.5 77 M229.5 77L230.9 65.4 M215.1 139.6L233.8 116.6 M233.8 116.6L238.8 102.2 M238.8 102.2L242.4 89.9 M242.4 89.9L245.3 79.8 M205 113.7L215.1 109.4 M215.1 109.4L225.2 111.5 M225.2 111.5L233.8 116.6" stroke="#cdd8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="215.1" cy="139.6" r="2.4" fill="#93aeff" />
+                    <circle cx="164.7" cy="107.9" r="2.4" fill="#93aeff" />
+                    <circle cx="199.2" cy="67.6" r="2.4" fill="#93aeff" />
+                    <circle cx="215.1" cy="60.4" r="2.4" fill="#93aeff" />
+                    <circle cx="230.9" cy="65.4" r="2.4" fill="#93aeff" />
+                    <circle cx="245.3" cy="79.8" r="2.4" fill="#93aeff" />
+                    <path d="M236 100H278" stroke="rgba(147,174,255,0.45)" stroke-width="1" stroke-dasharray="2 6" />
+                    <g stroke="rgba(165,188,255,0.62)" stroke-width="1.2" fill="rgba(147,174,255,0.06)">
+                      <rect x="285" y="92" width="56" height="16" rx="8" />
+                      <rect x="353" y="92" width="38" height="16" rx="8" />
+                      <rect x="403" y="92" width="68" height="16" rx="8" />
+                      <rect x="483" y="92" width="42" height="16" rx="8" />
+                    </g>
+                    <g stroke="rgba(216,226,255,0.68)" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="297" y1="100" x2="327" y2="100" />
+                      <line x1="363" y1="100" x2="382" y2="100" />
+                      <line x1="415" y1="100" x2="447" y2="100" />
+                      <line x1="495" y1="100" x2="509" y2="100" />
+                    </g>
+                  </g>
+                </svg>
+                <p class="research-art-caption">signing → language</p>
               </div>
             </div>
           </div>
@@ -189,14 +226,7 @@ function init() {
   const researchTrack = app.querySelector('[data-research-track]');
   const researchSticky = app.querySelector('[data-research-sticky]');
   const researchStates = [...app.querySelectorAll('[data-research-state]')];
-  const researchVisualRoot = app.querySelector('[data-research-visual]');
-  const researchVisual = researchVisualRoot
-    ? new ResearchVisual({
-        root: researchVisualRoot,
-        canvas: researchVisualRoot.querySelector('[data-research-canvas]'),
-        reduced,
-      })
-    : null;
+  const researchArtStates = [...app.querySelectorAll('[data-research-art-state]')];
   const updateResearchScroll = () => {
     if (!researchTrack || researchStates.length < 2) return;
     const stickyH = researchSticky?.offsetHeight || window.innerHeight;
@@ -207,7 +237,10 @@ function init() {
     const inn = reduced ? (p < 0.5 ? 0 : 1) : smoothstep(0.5, 0.68, p);
     researchStates[0].style.opacity = out.toFixed(3);
     researchStates[1].style.opacity = inn.toFixed(3);
-    researchVisual?.setProgress(smoothstep(0.28, 0.72, p));
+    if (researchArtStates.length >= 2) {
+      researchArtStates[0].style.opacity = out.toFixed(3);
+      researchArtStates[1].style.opacity = inn.toFixed(3);
+    }
   };
 
   // ── Projects: scroll-driven point-cloud glyph + text morph ──────
