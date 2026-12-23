@@ -32,7 +32,7 @@ export function renderConnect() {
         <p class="section-kicker connect-kicker reveal"><span class="index">(05)</span><span>${esc(connect.eyebrow)}</span><span class="rule"></span><span>LinkedIn · GitHub · Email</span></p>
         <div class="connect-inner">
           <div class="connect-copy reveal">
-            <h2 class="connect-title" id="connect-title">${esc(connect.title)} <em>${esc(connect.titleItalic)}</em></h2>
+            <h2 class="connect-title" id="connect-title">${esc(connect.title)} ${esc(connect.titleItalic)}</h2>
             <p class="connect-intro">${esc(connect.intro)}</p>
           </div>
           <div class="connect-links reveal" style="--reveal-delay:100ms">

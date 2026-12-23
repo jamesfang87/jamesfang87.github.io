@@ -8,7 +8,7 @@ import './styles.css';
 import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
 import { initProjectsGlyph } from './lib/projectsGlyph.js';
-import { initProjectsText } from './lib/projectsText.js';
+import { initTextMorph } from './lib/textMorph.js';
 import {
   escapeHtml as esc,
   prefersReducedMotion,
@@ -18,17 +18,14 @@ import {
 
 function renderAbout() {
   const { about, hero } = site;
-  const statement = esc(about.statement)
-    .replace('UT Austin', '<em>UT Austin</em>')
-    .replace('embodied AI', '<em>embodied AI</em>')
-    .replace('physical world.', '<em>physical world.</em>');
+  const statement = esc(about.statement);
   return `
     <section class="section about" id="about" aria-labelledby="about-name">
       <div class="container">
         <p class="section-kicker about-kicker reveal"><span class="index">(01)</span><span class="kicker-label">${esc(about.eyebrow)}</span><span class="rule"></span></p>
         <h1 class="about-name reveal" id="about-name" style="--reveal-delay:40ms">
           <span class="line"><span style="--i:0">${esc(hero.firstName)}</span></span>
-          <span class="line"><span style="--i:1"><em>${esc(hero.lastName)}</em></span></span>
+          <span class="line"><span style="--i:1">${esc(hero.lastName)}</span></span>
         </h1>
         <p class="about-statement reveal" style="--reveal-delay:120ms">${statement}</p>
       </div>
@@ -38,44 +35,36 @@ function renderAbout() {
 
 function renderResearch() {
   const { research } = site;
+  const states = research.entries.map((entry, i) => `
+    <div class="copy-state research-state" data-research-state="${i}" style="opacity:${i === 0 ? 1 : 0}">
+      <div class="research-head">
+        <h2 class="research-title"${i === 0 ? ' id="research-title"' : ''}>${esc(entry.title)}</h2>
+        <p class="research-lead">${esc(entry.lead)}</p>
+      </div>
+    </div>`).join('');
   return `
     <section class="research-hero research-hero--inline" id="research" aria-labelledby="research-title">
-      <div class="container">
-        <div class="research-head">
-          <div class="research-copy">
+      <div class="research-track" data-research-track>
+        <div class="research-sticky" data-research-sticky>
+          <div class="container">
             <p class="section-kicker research-kicker reveal"><span class="index">(02)</span><span class="kicker-label">${esc(research.kicker)}</span><span class="rule"></span></p>
-            <h2 class="research-title reveal" id="research-title" style="--reveal-delay:60ms">${esc(research.title)} <em>${esc(research.titleItalic)}</em></h2>
+            <div class="research-morph" data-research-copy>
+              <div class="copy-static">
+                ${states}
+              </div>
+            </div>
           </div>
-          <p class="research-lead reveal" style="--reveal-delay:120ms">${esc(research.lead)}</p>
-        </div>
-        <div class="research-topic reveal" style="--reveal-delay:160ms">
-          <div class="research-topic-copy">
-            <p class="research-topic-lab">${esc(research.topic.lab)}</p>
-            <h3 class="research-topic-title">${esc(research.topic.title)}</h3>
-          </div>
-          <p class="research-topic-desc">${esc(research.topic.description)}</p>
         </div>
       </div>
     </section>
   `;
 }
 
-function highlightDescription(text, phrases = []) {
-  let html = esc(text);
-  [...phrases]
-    .sort((a, b) => b.length - a.length)
-    .forEach((phrase) => {
-      const needle = esc(phrase);
-      html = html.split(needle).join(`<em>${needle}</em>`);
-    });
-  return html;
-}
-
 function projectCopyState(item, i) {
   return `
     <div class="copy-state" data-copy-static-state="${i}" style="opacity:${i === 0 ? 1 : 0}">
       <h3 class="showcase-name">${esc(item.name)}${item.mark ? `<span class="showcase-mark" aria-hidden="true">${esc(item.mark)}</span>` : ''}</h3>
-      <p class="showcase-desc">${highlightDescription(item.description, item.emphasis)}</p>
+      <p class="showcase-desc">${esc(item.description)}</p>
     </div>`;
 }
 
@@ -187,6 +176,22 @@ function init() {
   app.innerHTML = renderApp(reduced);
   document.body.classList.add('is-ready');
 
+  // ── Research: scroll-driven in-place swap between labs ──────────
+  const researchTrack = app.querySelector('[data-research-track]');
+  const researchSticky = app.querySelector('[data-research-sticky]');
+  const researchStates = [...app.querySelectorAll('[data-research-state]')];
+  const updateResearchScroll = () => {
+    if (!researchTrack || researchStates.length < 2) return;
+    const stickyH = researchSticky?.offsetHeight || window.innerHeight;
+    const span = Math.max(1, researchTrack.offsetHeight - stickyH);
+    const rect = researchTrack.getBoundingClientRect();
+    const p = clamp(-rect.top / span, 0, 1);
+    const out = reduced ? (p < 0.5 ? 1 : 0) : 1 - smoothstep(0.32, 0.5, p);
+    const inn = reduced ? (p < 0.5 ? 0 : 1) : smoothstep(0.5, 0.68, p);
+    researchStates[0].style.opacity = out.toFixed(3);
+    researchStates[1].style.opacity = inn.toFixed(3);
+  };
+
   // ── Projects: scroll-driven point-cloud glyph + text morph ──────
   const projectsTrack = app.querySelector('[data-projects-track]');
   const projectsSticky = app.querySelector('[data-projects-sticky]');
@@ -195,7 +200,7 @@ function init() {
   const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
   const projectsGlyphCanvas = app.querySelector('[data-projects-canvas]');
   const projectsImage = app.querySelector('[data-projects-image]');
-  const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
+  const projectsText = projectsCopy ? initTextMorph(projectsCopy, reduced) : null;
   let projectsWasInView = false;
   const projectLinks = [...app.querySelectorAll('[data-project-link]')];
   const projectCount = site.projects.items.length;
@@ -293,6 +298,7 @@ function init() {
   const onScroll = () => {
     scrollTicking = false;
     header.classList.toggle('is-scrolled', window.scrollY > 28);
+    updateResearchScroll();
     updateProjectsScroll();
     updateCurrentSection();
   };

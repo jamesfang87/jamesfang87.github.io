@@ -35,14 +35,18 @@ export const site = {
 
   research: {
     kicker: 'research',
-    title: 'UT Austin Computer Vision',
-    titleItalic: 'Group',
-    lead: 'My current research is on learning view-invariant representations for egocentric and exocentric videos.',
-    topic: {
-      lab: 'VLM Research Lab',
-      title: 'Sign Language Recognition',
-      description: 'Working on sign language recognition in the VLM Research Lab.',
-    },
+    entries: [
+      {
+        id: 'utcv',
+        title: 'UT Austin Computer Vision Group',
+        lead: 'My current research is on learning view-invariant representations for egocentric and exocentric videos.',
+      },
+      {
+        id: 'vlm',
+        title: 'VLM Research Lab',
+        lead: 'Previously, I worked on sign language recognition in the VLM Research Lab.',
+      },
+    ],
   },
 
   projects: {
@@ -54,7 +58,6 @@ export const site = {
         name: 'Phi',
         mark: 'φ',
         repo: 'https://github.com/jamesfang87/Phi-Programming-Lang',
-        emphasis: ['modern programming language'],
         description:
           'Phi is a modern programming language inspired by Hylo and Rust, built around mutable value semantics.',
       },
@@ -62,7 +65,6 @@ export const site = {
         id: 'nanojax',
         name: 'NanoJAX',
         repo: 'https://github.com/jamesfang87/NanoJAX',
-        emphasis: ['autodiff library'],
         description:
           'NanoJAX is a lightweight autodiff library, plus tensors, neural networks, optimizers, and dataset loaders.',
       },
@@ -70,9 +72,8 @@ export const site = {
         id: 'placard',
         name: 'Placard',
         repo: 'https://github.com/jamesfang87/placard',
-        emphasis: ['open-source art museum trading card game'],
         description:
-          'Placard is an open-source art museum trading card game.',
+          'Placard is an open-source art museum trading card game. You can photograph works in the room to mint Field Capture cards, open daily Archive packs, complete themed collections, and trade with friends.',
         image: './the-kiss.jpg',
         imageAlt: "Gustav Klimt's The Kiss",
       },

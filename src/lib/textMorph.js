@@ -1,6 +1,6 @@
 import { clamp, easeInOutCubic, smoothstep, mulberry32 } from './utils.js';
 
-// Manim-style text morph between the two project descriptions.
+// Manim-style text morph between scroll-driven content states.
 // Shared characters fly along curved arcs to their new positions while
 // unmatched characters drift out / fade in with a slight stagger.
 
@@ -72,11 +72,11 @@ function place(span, info, cx, cy, rot, scale, opacity) {
 }
 
 /**
- * Scroll-driven character morph for the project copy.
+ * Scroll-driven character morph for copies with multiple states.
  * Static markup provides the crisp rest states (and accessible text);
- * the token layer takes over while scrolling between projects.
+ * the token layer takes over while scrolling between states.
  */
-export function initProjectsText(root, reduced = false) {
+export function initTextMorph(root, reduced = false) {
   const staticWrap = root.querySelector('[data-copy-static]');
   const stateEls = [...root.querySelectorAll('[data-copy-static-state]')];
   const measure = root.querySelector('[data-copy-measure]');
@@ -105,7 +105,7 @@ export function initProjectsText(root, reduced = false) {
         const cs = getComputedStyle(node);
         chars.push({
           ch: node.textContent,
-          group: node.closest('.showcase-name') ? 'title' : 'desc',
+          group: node.closest('.showcase-name, .research-title') ? 'title' : 'desc',
           rect: { x: r.left - rootRect.left, y: r.top - rootRect.top, w: r.width, h: r.height },
           style: {
             fontFamily: cs.fontFamily,
