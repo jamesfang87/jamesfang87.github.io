@@ -161,8 +161,7 @@ function renderMusic() {
 
 function renderApp(reduced) {
   return `
-    ${renderHeader('home')}
-    <div id="top"></div>
+    ${renderHeader('about')}
     <main id="main">
       ${renderAbout()}
       ${renderResearch()}
@@ -254,7 +253,7 @@ function init() {
   };
   const updateCurrentSection = () => {
     const probe = window.innerHeight * 0.45;
-    let current = 'home';
+    let current = 'about';
     for (const id of ['about', 'research', 'projects', 'music', 'connect']) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= probe) current = id;

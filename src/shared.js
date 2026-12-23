@@ -6,7 +6,7 @@ export const icons = {
   replay: `<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.2 9a5.8 5.8 0 1 0 1.7-4.1M3.2 3.6v3.2H6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
-export function renderHeader(page = 'home') {
+export function renderHeader(page = 'about') {
   const { nav } = site;
   return `
     <header class="site-header" data-header>

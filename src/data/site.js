@@ -13,7 +13,6 @@ export const site = {
     'Hongbo Fang — undergraduate computer science student at UT Austin interested in computer vision, embodied AI, and how machines can understand the physical world.',
 
   nav: [
-    { id: 'home', label: 'home', href: '#top' },
     { id: 'about', label: 'whoami', href: '#about' },
     { id: 'research', label: 'research', href: '#research' },
     { id: 'projects', label: 'projects', href: '#projects' },
