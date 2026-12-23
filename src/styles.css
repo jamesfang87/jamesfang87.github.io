@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    Hongbo Fang — CS @ UT
-   Tokens → reset → header → hero → section headings → capture lab
-   → connect → keyframes → responsive → reduced motion
+   Tokens → reset → header → section headings → about → research
+   → projects → music → connect → keyframes → responsive → reduced motion
    ───────────────────────────────────────────────────────────── */
 
 :root {
@@ -256,7 +256,7 @@ section[id] {
   text-wrap: pretty;
 }
 
-/* ── Reveal on scroll (sections below the hero) ──────────────── */
+/* ── Reveal on scroll (sections) ─────────────────────────────── */
 
 .reveal {
   opacity: 0;
@@ -271,109 +271,6 @@ section[id] {
 }
 
 /* ── Hero: full-screen 4D scene, fades on scroll ─────────────── */
-
-.hero {
-  position: relative;
-  height: 100svh;
-  min-height: 620px;
-  background: var(--ink);
-  overflow: hidden;
-}
-
-.hero-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: pan-y;
-  -webkit-user-select: none;
-  user-select: none;
-  opacity: var(--hero-fade, 1);
-  will-change: opacity;
-  background:
-    radial-gradient(ellipse 56% 68% at 52% 48%, rgba(46, 82, 150, 0.52), transparent 66%),
-    radial-gradient(ellipse 30% 42% at 64% 34%, rgba(255, 106, 61, 0.11), transparent 72%),
-    radial-gradient(ellipse 34% 40% at 34% 64%, rgba(98, 216, 255, 0.07), transparent 72%),
-    var(--ink);
-}
-
-.hero-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image: radial-gradient(rgba(240, 236, 227, 0.15) 1px, transparent 1.2px);
-  background-size: 38px 38px;
-  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 48%, rgba(0, 0, 0, 0.9), transparent 78%);
-  mask-image: radial-gradient(ellipse 62% 62% at 50% 48%, rgba(0, 0, 0, 0.9), transparent 78%);
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-.hero-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(7, 8, 11, 0.52) 0%, transparent 15%, transparent 80%, rgba(7, 8, 11, 0.6) 100%);
-}
-
-.hero-stage.is-dragging {
-  cursor: grabbing;
-}
-
-.hero-stage.is-fallback .hero-canvas {
-  display: none;
-}
-
-.hero-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-  transition: opacity 1.1s ease;
-}
-
-.hero-stage.is-ready .hero-canvas {
-  opacity: 1;
-}
-
-.hero-credit {
-  position: absolute;
-  right: var(--pad);
-  bottom: 8px;
-  z-index: 4;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0;
-  color: rgba(241, 237, 229, 0.5);
-  white-space: nowrap;
-  transition: color 0.25s ease;
-}
-
-.hero-credit:hover {
-  color: rgba(241, 237, 229, 0.85);
-}
-
-.hero-credit .cite-mark {
-  color: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-credit:hover {
-  color: rgba(241, 237, 229, 0.8);
-}
-
-.hero-credit:focus-visible {
-  outline-color: var(--accent);
-}
 
 /* ── whoami: name, affiliation, then the short description ────── */
 
@@ -705,7 +602,6 @@ section[id] {
   transform: translate(2px, -2px);
 }
 
-
 /* ── Research: pre-rendered figure ───────────────────────────── */
 
 .research-hero {
@@ -788,167 +684,6 @@ section[id] {
   line-height: 1.6;
   color: rgba(241, 237, 229, 0.86);
   text-wrap: pretty;
-}
-
-.research-figure {
-  margin: clamp(24px, 3.2vw, 42px) 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.research-stage {
-  position: relative;
-}
-
-.research-credit {
-  right: clamp(12px, 1.6vw, 20px);
-  bottom: clamp(10px, 1.4vw, 16px);
-  font-size: 11.5px;
-}
-
-.research-poster {
-  display: block;
-  transition: opacity 0.7s ease;
-}
-
-.research-poster img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 0;
-}
-
-.research-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-  cursor: grab;
-  touch-action: pan-y;
-  transition: opacity 0.8s ease;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.research-figure.is-ready .research-poster {
-  opacity: 0;
-}
-
-.research-figure.is-ready .research-canvas {
-  opacity: 1;
-}
-
-.research-figure.is-dragging .research-canvas {
-  cursor: grabbing;
-}
-
-.research-ui {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 14px 7px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(241, 237, 229, 0.15);
-  background: rgba(8, 10, 16, 0.68);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.8);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%) translateY(8px);
-  transition: opacity 0.45s ease, transform 0.45s var(--ease-out);
-}
-
-.research-figure.is-ready .research-ui {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%);
-}
-
-.research-figure.is-fallback .research-ui {
-  display: none;
-}
-
-.rv-play {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s var(--ease);
-}
-
-.rv-play:hover {
-  background: var(--accent-strong);
-  transform: scale(1.06);
-}
-
-.rv-play svg {
-  width: 15px;
-  height: 15px;
-}
-
-.rv-play .rv-ic-pause { display: none; }
-.rv-play.is-playing .rv-ic-pause { display: block; }
-.rv-play.is-playing .rv-ic-play { display: none; }
-
-.rv-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: clamp(130px, 22vw, 250px);
-  height: 20px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.rv-range::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(241, 237, 229, 0.26);
-}
-
-.rv-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -4.5px;
-  border-radius: 50%;
-  border: 2px solid #0b0e16;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px rgba(147, 174, 255, 0.22);
-}
-
-.rv-range::-moz-range-track {
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(241, 237, 229, 0.26);
-}
-
-.rv-range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid #0b0e16;
-  background: var(--accent);
-}
-
-.research-figure :focus-visible {
-  outline-color: var(--accent);
 }
 
 .sr-only {
@@ -1513,56 +1248,6 @@ section[id] {
 
 /* ── Reference / citation ────────────────────────────────────── */
 
-.reference {
-  background: var(--ink);
-  border-top: 1px solid rgba(241, 237, 229, 0.08);
-  padding: 26px 0 32px;
-}
-
-.reference-inner {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-}
-
-.reference-index {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-}
-
-.reference-text {
-  margin: 0;
-  max-width: 78ch;
-  font-size: 0.8rem;
-  line-height: 1.72;
-  color: rgba(241, 237, 229, 0.5);
-  text-wrap: pretty;
-}
-
-.reference-text a {
-  color: rgba(241, 237, 229, 0.74);
-  text-decoration: underline;
-  text-decoration-color: rgba(147, 174, 255, 0.35);
-  text-underline-offset: 3px;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-
-.reference-text a:hover {
-  color: var(--accent-strong);
-  text-decoration-color: var(--accent);
-}
-
-.reference-text cite {
-  font-family: inherit;
-  font-style: normal;
-  font-size: inherit;
-  letter-spacing: inherit;
-}
-
 @keyframes vinyl-spin {
   to { transform: rotate(360deg); }
 }
@@ -1714,23 +1399,6 @@ section[id] {
   .main-nav a {
     padding: 8px 13px;
     font-size: 12.5px;
-  }
-
-  .hero {
-    height: 100svh;
-    min-height: 560px;
-  }
-
-  .hero-stage {
-    background:
-      radial-gradient(ellipse 90% 46% at 50% 38%, rgba(46, 82, 150, 0.5), transparent 68%),
-      radial-gradient(ellipse 60% 34% at 58% 28%, rgba(255, 106, 61, 0.1), transparent 72%),
-      var(--ink);
-  }
-
-  .hero-stage::before {
-    background-size: 30px 30px;
-    opacity: 0.32;
   }
 
   .about {
@@ -1972,7 +1640,7 @@ section[id] {
   }
 }
 
-/* ── Responsive: research figure + nav pill ──────────────────── */
+/* ── Responsive: nav pill + layout ───────────────────────────── */
 
 @media (max-width: 1020px) {
   .research-head {
@@ -2051,28 +1719,6 @@ section[id] {
     font-size: 2rem;
   }
 
-  .reference {
-    padding: 22px 0 26px;
-  }
-
-  .reference-inner {
-    gap: 10px;
-  }
-
-  .reference-text {
-    font-size: 0.76rem;
-  }
-
-  .hero-credit {
-    right: 12px;
-    bottom: 9px;
-    font-size: 10.5px;
-  }
-
-  .hero-credit.research-credit {
-    bottom: 62px;
-  }
-
   .showcase-visual {
     height: clamp(200px, 27svh, 260px);
   }
@@ -2098,25 +1744,6 @@ section[id] {
   .research-lead {
     font-size: 1rem;
     line-height: 1.56;
-  }
-
-  .research-figure {
-    margin-top: 22px;
-  }
-
-  .research-ui {
-    bottom: 10px;
-    gap: 8px;
-    padding: 5px 11px 5px 6px;
-  }
-
-  .rv-play {
-    width: 30px;
-    height: 30px;
-  }
-
-  .rv-range {
-    width: 150px;
   }
 }
 

@@ -7,8 +7,6 @@ import './styles.css';
 
 import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
-import { HeroScene } from './lib/heroScene.js';
-import { ResearchViewer } from './lib/researchViewer.js';
 import { initProjectsText } from './lib/projectsText.js';
 import {
   escapeHtml as esc,
@@ -16,17 +14,6 @@ import {
   clamp,
   smoothstep,
 } from './lib/utils.js';
-
-function renderHero() {
-  return `
-    <section class="hero" id="top" data-hero aria-label="Interactive 3D scene with a reconstructed person">
-      <div class="hero-stage" data-hero-stage>
-        <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
-        <a class="hero-credit" href="#reference" aria-label="Visualization from OmniEgoCap; see reference 1">Visualization from <span class="cite-mark">[1]</span></a>
-      </div>
-    </section>
-  `;
-}
 
 function renderAbout() {
   const { about, hero } = site;
@@ -60,25 +47,6 @@ function renderResearch() {
           </div>
           <p class="research-lead reveal" style="--reveal-delay:120ms">${esc(research.lead)}</p>
         </div>
-        <!-- 4D scene data from the public OmniEgoCap project page (Cho et al., NeurIPS 2026): https://github.com/KyungWonCho/OmniEgoCap -->
-        <figure class="research-figure reveal" style="--reveal-delay:100ms" data-research-viewer>
-          <div class="research-stage">
-            <picture class="research-poster">
-              <source media="(max-width: 760px)" srcset="./research-scene-mobile.webp" type="image/webp" />
-              <img src="./research-scene-wide.webp" width="1781" height="854" alt="Real 3D body meshes, tinted rose and periwinkle, reconstructed in two groups inside a scanned point-cloud room. Each figure wears a small capture camera and several carry RGB coordinate axes." loading="lazy" decoding="async" />
-            </picture>
-            <canvas class="research-canvas" data-research-canvas aria-hidden="true"></canvas>
-            <a class="hero-credit research-credit" href="#reference" aria-label="Visualization from OmniEgoCap; see reference 1">Visualization from <span class="cite-mark">[1]</span></a>
-            <div class="research-ui" data-research-ui>
-              <button class="rv-play" type="button" data-rv-play aria-label="Play motion" aria-pressed="false">
-                <span class="rv-ic-play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.6c0-.8.9-1.3 1.6-.9l8 5.4c.6.4.6 1.4 0 1.8l-8 5.4c-.7.4-1.6-.1-1.6-.9V4.6Z"/></svg></span>
-                <span class="rv-ic-pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></svg></span>
-              </button>
-              <input class="rv-range" type="range" min="0" max="1000" step="1" value="0" data-rv-range aria-label="Scrub through the motion sequence" />
-            </div>
-          </div>
-          <figcaption class="sr-only">Interactive 4D figure. Drag to orbit the camera, then press play or scrub the timeline to move the reconstructed people through their motion sequence.</figcaption>
-        </figure>
       </div>
     </section>
   `;
@@ -189,33 +157,16 @@ function renderMusic() {
   `;
 }
 
-function renderReference() {
-  return `
-    <section class="reference" id="reference" aria-label="Reference">
-      <div class="container reference-inner">
-        <span class="reference-index">[1]</span>
-        <p class="reference-text">
-          Kyungwon Cho, Jeonghyeon Na, and Hanbyul Joo.
-          <a href="https://kyungwoncho.github.io/OmniEgoCap/" target="_blank" rel="noopener noreferrer"><cite>OmniEgoCap: Device-Agnostic Sequence-Level Egocentric Motion Reconstruction</cite></a>.
-          NeurIPS 2026.
-          <a href="https://github.com/KyungWonCho/OmniEgoCap" target="_blank" rel="noopener noreferrer">Code</a>.
-        </p>
-      </div>
-    </section>
-  `;
-}
-
 function renderApp(reduced) {
   return `
     ${renderHeader('home')}
+    <div id="top"></div>
     <main id="main">
-      ${renderHero()}
       ${renderAbout()}
       ${renderResearch()}
       ${renderProjects()}
       ${renderMusic()}
       ${renderConnect()}
-      ${renderReference()}
     </main>
   `;
 }
@@ -225,61 +176,6 @@ function init() {
   const reduced = prefersReducedMotion();
   app.innerHTML = renderApp(reduced);
   document.body.classList.add('is-ready');
-
-  // ── Hero: opening 3D scene + scroll-revealed intro ─────────────
-  const heroSection = app.querySelector('[data-hero]');
-  const heroStage = app.querySelector('[data-hero-stage]');
-  let heroScene = null;
-  try {
-    heroScene = new HeroScene({
-      stage: heroStage,
-      canvas: heroStage.querySelector('[data-hero-canvas]'),
-    });
-  } catch (error) {
-    console.warn('Hero 3D scene could not start:', error);
-    heroStage.classList.add('is-fallback');
-  }
-
-  // The opening scene fades out over the first screen of scrolling, revealing whoami.
-  const updateHeroScroll = () => {
-    const h = Math.max(1, heroSection.offsetHeight);
-    const p = clamp(window.scrollY / h, 0, 1);
-    const fade = 1 - smoothstep(0.06, 0.72, p);
-    heroSection.style.setProperty('--hero-fade', fade.toFixed(3));
-  };
-
-  // ── Research: interactive 4D mesh viewer (lazy-loaded) ─────────
-  const researchFigure = app.querySelector('[data-research-viewer]');
-  let researchViewer = null;
-  let researchInView = false;
-  if (researchFigure) {
-    researchViewer = new ResearchViewer({ root: researchFigure, reduced });
-    let loadStarted = false;
-    const startLoad = () => {
-      if (loadStarted) return;
-      loadStarted = true;
-      researchViewer.init();
-    };
-    if ('IntersectionObserver' in window) {
-      const loadIO = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) { startLoad(); loadIO.disconnect(); }
-      }, { rootMargin: '500px 0px' });
-      loadIO.observe(researchFigure);
-
-      const viewIO = new IntersectionObserver((entries) => {
-        researchInView = entries[0].isIntersecting;
-        researchViewer.setActive(researchInView && !document.hidden);
-      }, { threshold: 0.04 });
-      viewIO.observe(researchFigure);
-    } else {
-      startLoad();
-      researchInView = true;
-      researchViewer.setActive(true);
-    }
-    document.addEventListener('visibilitychange', () => {
-      researchViewer.setActive(researchInView && !document.hidden);
-    });
-  }
 
   // ── Projects: scroll-driven text morph ──────────────────────────
   const projectsTrack = app.querySelector('[data-projects-track]');
@@ -335,7 +231,7 @@ function init() {
     });
   }
 
-  // ── Header, active nav, hero scroll progress ───────────────────
+  // ── Header, active nav, scroll progress ────────────────────────
   const header = app.querySelector('[data-header]');
   const navLinks = [...app.querySelectorAll('[data-nav-id]')];
   const setCurrent = (id) => {
@@ -360,7 +256,6 @@ function init() {
   const onScroll = () => {
     scrollTicking = false;
     header.classList.toggle('is-scrolled', window.scrollY > 28);
-    updateHeroScroll();
     updateProjectsScroll();
     updateCurrentSection();
   };
@@ -373,7 +268,7 @@ function init() {
   onScroll();
   window.addEventListener('resize', onScroll, { passive: true });
 
-  // ── Scroll reveals for sections below the hero ─────────────────
+  // ── Scroll reveals for sections ────────────────────────────────
   const revealEls = [...app.querySelectorAll('.reveal')];
   if (reduced || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-in'));
@@ -388,19 +283,6 @@ function init() {
     }, { rootMargin: '0px 0px -7% 0px', threshold: 0.08 });
     revealEls.forEach((el) => revealIO.observe(el));
   }
-
-  // ── Pause the hero scene when off screen or the tab is hidden ──
-  let heroInView = true;
-  const syncHero = () => heroScene?.setWanted(heroInView && !document.hidden);
-
-  if ('IntersectionObserver' in window) {
-    const heroIO = new IntersectionObserver((entries) => {
-      heroInView = entries[0].isIntersecting;
-      syncHero();
-    }, { threshold: 0.02 });
-    heroIO.observe(heroSection);
-  }
-  document.addEventListener('visibilitychange', syncHero);
 }
 
 init();
