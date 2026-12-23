@@ -38,6 +38,11 @@ export const site = {
     title: 'UT Austin Computer Vision',
     titleItalic: 'Group',
     lead: 'My current research is on learning view-invariant representations for egocentric and exocentric videos.',
+    topic: {
+      lab: 'VLM Research Lab',
+      title: 'Sign Language Recognition',
+      description: 'Working on sign language recognition in the VLM Research Lab.',
+    },
   },
 
   projects: {
@@ -60,6 +65,16 @@ export const site = {
         emphasis: ['autodiff library'],
         description:
           'NanoJAX is a lightweight autodiff library, plus tensors, neural networks, optimizers, and dataset loaders.',
+      },
+      {
+        id: 'placard',
+        name: 'Placard',
+        repo: 'https://github.com/jamesfang87/placard',
+        emphasis: ['open-source art museum trading card game'],
+        description:
+          'Placard is an open-source art museum trading card game.',
+        image: './the-kiss.jpg',
+        imageAlt: "Gustav Klimt's The Kiss",
       },
     ],
   },

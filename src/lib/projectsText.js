@@ -83,7 +83,7 @@ export function initProjectsText(root, reduced = false) {
   const live = root.querySelector('[data-copy-live]');
   if (!staticWrap || !measure || !live || stateEls.length < 2) return null;
 
-  let tokens = [];
+  let layers = [];
   let lastP = 0;
   let rebuildRaf = 0;
 
@@ -121,11 +121,9 @@ export function initProjectsText(root, reduced = false) {
     });
   }
 
-  function buildTokens(states) {
-    live.innerHTML = '';
-    tokens = [];
-    const rnd = mulberry32(20261231);
-    const [A, B] = states;
+  function buildPairTokens(A, B, layerEl, seed) {
+    const tokens = [];
+    const rnd = mulberry32(seed);
 
     ['title', 'desc'].forEach((group) => {
       const src = A.filter((c) => c.group === group);
@@ -149,8 +147,8 @@ export function initProjectsText(root, reduced = false) {
           group,
           src: a,
           dst: b,
-          sSpan: createTokenSpan(a, live),
-          dSpan: createTokenSpan(b, live),
+          sSpan: createTokenSpan(a, layerEl),
+          dSpan: createTokenSpan(b, layerEl),
           acx, acy, bcx, bcy,
           nx: -dy / dist,
           ny: dx / dist,
@@ -167,7 +165,7 @@ export function initProjectsText(root, reduced = false) {
           kind: 'out',
           group,
           src: a,
-          sSpan: createTokenSpan(a, live),
+          sSpan: createTokenSpan(a, layerEl),
           cx: a.rect.x + a.rect.w / 2,
           cy: a.rect.y + a.rect.h / 2,
           dx: Math.cos(ang),
@@ -185,7 +183,7 @@ export function initProjectsText(root, reduced = false) {
           kind: 'in',
           group,
           dst: b,
-          dSpan: createTokenSpan(b, live),
+          dSpan: createTokenSpan(b, layerEl),
           cx: b.rect.x + b.rect.w / 2,
           cy: b.rect.y + b.rect.h / 2,
           dx: Math.cos(ang),
@@ -196,9 +194,31 @@ export function initProjectsText(root, reduced = false) {
         });
       });
     });
+    return tokens;
   }
 
-  function updateTokens(tTitle, tDesc) {
+  function buildTokens(states) {
+    live.innerHTML = '';
+    layers.forEach((layer) => {
+      if (layer.el !== live) layer.el.remove();
+    });
+    layers = [];
+    for (let k = 0; k < states.length - 1; k++) {
+      let el = live;
+      if (k > 0) {
+        el = document.createElement('div');
+        el.className = 'copy-live';
+        root.appendChild(el);
+      }
+      el.style.opacity = '0';
+      layers.push({
+        el,
+        tokens: buildPairTokens(states[k], states[k + 1], el, 20261231 + k * 7919),
+      });
+    }
+  }
+
+  function updateTokens(tokens, tTitle, tDesc) {
     const params = { title: tTitle, desc: tDesc };
     for (let i = 0; i < tokens.length; i++) {
       const tok = tokens[i];
@@ -229,23 +249,33 @@ export function initProjectsText(root, reduced = false) {
   }
 
   function apply(p) {
+    const n = stateEls.length;
+    const hideAll = () => {
+      stateEls.forEach((el) => { el.style.opacity = '0'; });
+      layers.forEach((layer) => { layer.el.style.opacity = '0'; });
+    };
     if (reduced) {
-      const idx = p < 0.5 ? 0 : 1;
-      stateEls.forEach((el, i) => { el.style.opacity = i === idx ? '1' : '0'; });
-      live.style.opacity = '0';
+      const idx = Math.min(n - 1, Math.round(p * (n - 1)));
+      hideAll();
+      stateEls[idx].style.opacity = '1';
       return;
     }
-    if (p < 0.012 || p > 0.985) {
-      const idx = p < 0.012 ? 0 : 1;
-      stateEls.forEach((el, i) => { el.style.opacity = i === idx ? '1' : '0'; });
-      live.style.opacity = '0';
+    const u = p * (n - 1);
+    const pairIdx = Math.min(n - 2, Math.floor(u));
+    const local = clamp(u - pairIdx, 0, 1);
+    hideAll();
+    if (local <= 0.012 || local >= 0.985) {
+      const idx = local <= 0.012 ? pairIdx : pairIdx + 1;
+      stateEls[idx].style.opacity = '1';
       return;
     }
-    stateEls.forEach((el) => { el.style.opacity = '0'; });
-    live.style.opacity = '1';
+    const layer = layers[pairIdx];
+    if (!layer) return;
+    layer.el.style.opacity = '1';
     updateTokens(
-      smoothstep(0.08, 0.74, p),
-      smoothstep(0.13, 0.86, p),
+      layer.tokens,
+      smoothstep(0.08, 0.74, local),
+      smoothstep(0.13, 0.86, local),
     );
   }
 
@@ -281,6 +311,9 @@ export function initProjectsText(root, reduced = false) {
     destroy() {
       ro.disconnect();
       cancelAnimationFrame(rebuildRaf);
+      layers.forEach((layer) => {
+        if (layer.el !== live) layer.el.remove();
+      });
     },
   };
 }

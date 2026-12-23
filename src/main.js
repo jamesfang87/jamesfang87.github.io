@@ -48,6 +48,13 @@ function renderResearch() {
           </div>
           <p class="research-lead reveal" style="--reveal-delay:120ms">${esc(research.lead)}</p>
         </div>
+        <div class="research-topic reveal" style="--reveal-delay:160ms">
+          <div class="research-topic-copy">
+            <p class="research-topic-lab">${esc(research.topic.lab)}</p>
+            <h3 class="research-topic-title">${esc(research.topic.title)}</h3>
+          </div>
+          <p class="research-topic-desc">${esc(research.topic.description)}</p>
+        </div>
       </div>
     </section>
   `;
@@ -87,7 +94,9 @@ function renderProjects() {
               </div>
             </header>
             <div class="showcase-stage" data-showcase-stage>
-              <div class="showcase-visual" data-projects-slot aria-hidden="true"></div>
+              <div class="showcase-visual" data-projects-slot>
+                <img class="projects-image" data-projects-image src="./the-kiss.jpg" width="997" height="1000" alt="Gustav Klimt's The Kiss" loading="lazy" decoding="async" />
+              </div>
               <canvas class="projects-glyph-canvas" data-projects-canvas aria-hidden="true"></canvas>
               <div class="projects-copy" data-projects-copy>
                 <div class="copy-static" data-copy-static>
@@ -184,30 +193,49 @@ function init() {
   const showcaseStage = app.querySelector('[data-showcase-stage]');
   const projectsCopy = app.querySelector('[data-projects-copy]');
   const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
+  const projectsGlyphCanvas = app.querySelector('[data-projects-canvas]');
+  const projectsImage = app.querySelector('[data-projects-image]');
   const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
   let projectsWasInView = false;
   const projectLinks = [...app.querySelectorAll('[data-project-link]')];
+  const projectCount = site.projects.items.length;
+  const projectSegments = Math.max(1, projectCount - 1);
   const updateProjectsScroll = () => {
     if (!projectsTrack) return;
     const stickyH = projectsSticky?.offsetHeight || window.innerHeight;
     const span = Math.max(1, projectsTrack.offsetHeight - stickyH);
     const rect = projectsTrack.getBoundingClientRect();
     const p = clamp(-rect.top / span, 0, 1);
-    projectsGlyph?.setProgress(p);
+    const seg = p * projectSegments;
+    const segIndex = Math.min(projectSegments - 1, Math.floor(seg));
+    const segLocal = clamp(seg - segIndex, 0, 1);
+
+    projectsGlyph?.setProgress(clamp(seg, 0, 1));
     projectsText?.setProgress(p);
-    const activeProject = p >= 0.5 ? 1 : 0;
+    const activeProject = Math.min(projectCount - 1, Math.round(seg));
     projectLinks.forEach((link, i) => {
       const on = i === activeProject;
       link.classList.toggle('is-active', on);
       link.tabIndex = on ? 0 : -1;
     });
 
-    const settle = smoothstep(0.44, 0.94, p);
+    if (projectsGlyphCanvas) {
+      const glyphOpacity = seg < 1 ? 1 : 1 - smoothstep(0.15, 0.55, seg - 1);
+      projectsGlyphCanvas.style.opacity = glyphOpacity.toFixed(3);
+    }
+    if (projectsImage) {
+      const imageOpacity = seg < 1 ? 0 : seg < 2 ? smoothstep(0.58, 0.92, seg - 1) : 1;
+      projectsImage.style.opacity = imageOpacity.toFixed(3);
+      projectsImage.style.transform = `scale(${(0.96 + 0.04 * imageOpacity).toFixed(3)})`;
+    }
+
+    const settle = smoothstep(0.44, 0.94, segLocal);
+    const copyShiftFactor = segIndex % 2 === 0 ? settle : 1 - settle;
     let shift = 0;
     if (window.matchMedia('(min-width: 961px)').matches && showcaseStage) {
       const W = showcaseStage.clientWidth;
       const gap = parseFloat(getComputedStyle(showcaseStage).columnGap || '0') || 0;
-      shift = ((W - gap) / 2 + gap) * settle;
+      shift = ((W - gap) / 2 + gap) * copyShiftFactor;
     }
     if (projectsCopy) {
       projectsCopy.style.transform = shift
