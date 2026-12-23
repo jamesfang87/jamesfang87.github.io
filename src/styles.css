@@ -570,12 +570,12 @@ section[id] {
 }
 
 section.research-hero {
-  scroll-margin-top: clamp(112px, 16svh, 170px);
+  scroll-margin-top: clamp(92px, 10svh, 104px);
 }
 
 .research-track {
   position: relative;
-  height: clamp(470px, 62svh, 620px);
+  height: 240px;
   background:
     radial-gradient(ellipse 56% 48% at 50% 44%, rgba(46, 82, 158, 0.3), transparent 68%),
     radial-gradient(ellipse 24% 30% at 84% 56%, rgba(255, 178, 122, 0.06), transparent 72%),
@@ -596,7 +596,7 @@ section.research-hero {
 
 .research-sticky {
   position: sticky;
-  top: clamp(112px, 16svh, 170px);
+  top: clamp(92px, 10svh, 104px);
   padding: 0;
 }
 
@@ -685,9 +685,9 @@ section.research-hero {
   height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   box-sizing: border-box;
-  padding-top: 64px;
+  padding-top: clamp(86px, 9svh, 98px);
 }
 
 .projects .section-head {
@@ -737,13 +737,140 @@ section.research-hero {
 .projects-image {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   opacity: 0;
   pointer-events: none;
   will-change: opacity, transform;
-  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.5));
+  transform-origin: 50% 76%;
+}
+
+/* Placard: a loosely fanned hand of framed artworks */
+.placard-fan {
+  --spread: 1;
+}
+
+.placard-card {
+  --w: clamp(124px, 10.8vw, 152px);
+  --pivot: 78px;
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: var(--w);
+  aspect-ratio: 0.71;
+  margin: 0;
+  transform-origin: 50% calc(100% + var(--pivot));
+  transform:
+    translateX(-50%)
+    translate(calc(var(--x, 0px) * var(--spread)), calc(var(--y, 0px) * var(--spread)))
+    rotate(var(--rot, 0deg))
+    scale(var(--s, 1));
+}
+
+.placard-card--1 { --rot: -48deg; --x: -22px; --y: -8px; --s: 0.92; z-index: 1; }
+.placard-card--2 { --rot: -33deg; --x: -10px; --y: -50px; --s: 1.03; z-index: 3; }
+.placard-card--3 { --rot: -20deg; --x: -2px; --y: 8px; --s: 0.95; z-index: 6; }
+.placard-card--4 { --rot: 3deg; --x: 8px; --y: -28px; --s: 1.06; z-index: 4; }
+.placard-card--5 { --rot: 17deg; --x: 16px; --y: 20px; --s: 0.91; z-index: 2; }
+.placard-card--6 { --rot: 47deg; --x: 26px; --y: -6px; --s: 1.02; z-index: 5; }
+
+.placard-frame {
+  --f1: #f7e3a4;
+  --f2: #c99a45;
+  --f3: #7a521f;
+  --f4: #3a240c;
+  --glint: rgba(255, 247, 215, 0.94);
+  --lip: rgba(46, 28, 9, 0.86);
+  --pad: clamp(6px, 0.72vw, 10px);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      135deg,
+      var(--f1) 0%,
+      var(--f2) 18%,
+      var(--f3) 38%,
+      var(--f2) 52%,
+      var(--f1) 68%,
+      var(--f3) 86%,
+      var(--f4) 100%
+    );
+  box-shadow:
+    0 18px 28px -14px rgba(0, 0, 0, 0.9),
+    0 4px 6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px var(--glint),
+    inset 0 0 0 3px var(--lip),
+    inset 0 0 0 4px var(--f1),
+    inset 0 0 0 6px var(--f3);
+}
+
+.placard-frame::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pad) - 1.5px);
+  z-index: 2;
+  border: 1px solid var(--lip);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--glint), inset 0 0 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.placard-frame::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: 3;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 9px 9px, var(--glint) 0 1.4px, transparent 2.1px),
+    radial-gradient(circle at calc(100% - 9px) 9px, var(--glint) 0 1.4px, transparent 2.1px),
+    radial-gradient(circle at 9px calc(100% - 9px), var(--glint) 0 1.4px, transparent 2.1px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--glint) 0 1.4px, transparent 2.1px),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, transparent 23%, transparent 78%, rgba(0, 0, 0, 0.26) 100%);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.placard-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border-radius: 1px;
+  filter: saturate(0.96) contrast(1.02);
+}
+
+.placard-frame--gold {
+  --f1: #f8e5a6; --f2: #c99a45; --f3: #7a521f; --f4: #3a240c;
+  --glint: rgba(255, 247, 215, 0.95); --lip: rgba(52, 32, 9, 0.86);
+}
+
+.placard-frame--walnut {
+  --f1: #c99361; --f2: #7c4b26; --f3: #422410; --f4: #1f1006;
+  --glint: rgba(244, 208, 160, 0.84); --lip: rgba(24, 12, 5, 0.9);
+}
+
+.placard-frame--ebony {
+  --f1: #8a8e97; --f2: #34373e; --f3: #15171c; --f4: #050608;
+  --glint: rgba(238, 230, 207, 0.82); --lip: rgba(6, 7, 9, 0.94);
+}
+
+.placard-frame--lacquer {
+  --f1: #dc916c; --f2: #9a3d30; --f3: #551b17; --f4: #260b0a;
+  --glint: rgba(255, 214, 164, 0.88); --lip: rgba(36, 10, 8, 0.9);
+}
+
+.placard-frame--ivory {
+  --f1: #fff6e3; --f2: #dcc7a2; --f3: #9b8057; --f4: #5e4a2e;
+  --glint: rgba(255, 253, 238, 0.98); --lip: rgba(84, 64, 36, 0.8);
+}
+
+.placard-frame--silver {
+  --f1: #e9edf3; --f2: #9ba2ae; --f3: #565d69; --f4: #272c35;
+  --glint: rgba(252, 253, 255, 0.94); --lip: rgba(30, 34, 42, 0.88);
 }
 
 .projects-glyph-canvas {
@@ -899,7 +1026,7 @@ section.research-hero {
 
 @media (min-width: 961px) and (max-height: 720px) {
   .projects-sticky {
-    padding-top: 54px;
+    padding-top: 88px;
   }
 
   .projects .section-head {
@@ -1642,7 +1769,7 @@ section.research-hero {
 
 @media (max-width: 960px) {
   .projects-sticky {
-    padding-top: 56px;
+    padding-top: 88px;
   }
 
   .music-deck {
@@ -1674,6 +1801,20 @@ section.research-hero {
     height: clamp(220px, 31svh, 300px);
   }
 
+  .placard-fan {
+    --spread: 0.55;
+  }
+
+  .placard-card {
+    --w: clamp(82px, 21vw, 104px);
+    --pivot: 32px;
+    bottom: 14px;
+  }
+
+  .placard-frame {
+    --pad: 5px;
+  }
+
   .projects-copy {
     transform: none !important;
   }
@@ -1701,7 +1842,7 @@ section.research-hero {
   }
 
   .showcase-visual {
-    height: clamp(200px, 27svh, 260px);
+    height: clamp(230px, 31svh, 275px);
   }
 
   .showcase-name {

@@ -70,6 +70,18 @@ function projectCopyState(item, i) {
 
 function renderProjects() {
   const { projects } = site;
+  const placard = projects.items.find((item) => item.artworks?.length);
+  const fan = placard
+    ? `
+              <div class="projects-image placard-fan" data-projects-image aria-hidden="true">
+                ${placard.artworks.map((art, i) => `
+                  <figure class="placard-card placard-card--${i + 1}">
+                    <div class="placard-frame placard-frame--${esc(art.frame)}">
+                      <img src="${esc(art.src)}" alt="" decoding="async" />
+                    </div>
+                  </figure>`).join('')}
+              </div>`
+    : '';
   return `
     <section class="section projects" id="projects" aria-labelledby="projects-title">
       <div class="projects-track" data-projects-track>
@@ -83,8 +95,7 @@ function renderProjects() {
               </div>
             </header>
             <div class="showcase-stage" data-showcase-stage>
-              <div class="showcase-visual" data-projects-slot>
-                <img class="projects-image" data-projects-image src="./the-kiss.jpg" width="997" height="1000" alt="Gustav Klimt's The Kiss" loading="lazy" decoding="async" />
+              <div class="showcase-visual" data-projects-slot>${fan}
               </div>
               <canvas class="projects-glyph-canvas" data-projects-canvas aria-hidden="true"></canvas>
               <div class="projects-copy" data-projects-copy>
@@ -192,6 +203,16 @@ function init() {
     researchStates[0].style.opacity = out.toFixed(3);
     researchStates[1].style.opacity = inn.toFixed(3);
   };
+  const RESEARCH_SPAN = 48;
+  const syncResearchTrack = () => {
+    if (!researchTrack || !researchSticky) return;
+    researchTrack.style.height = `${researchSticky.offsetHeight + RESEARCH_SPAN}px`;
+    updateResearchScroll();
+  };
+  if ('ResizeObserver' in window && researchSticky) {
+    new ResizeObserver(syncResearchTrack).observe(researchSticky);
+  }
+  syncResearchTrack();
 
   // ── Projects: scroll-driven point-cloud glyph + text morph ──────
   const projectsTrack = app.querySelector('[data-projects-track]');
@@ -230,12 +251,14 @@ function init() {
       projectsGlyphCanvas.style.opacity = glyphOpacity.toFixed(3);
     }
     if (projectsImage) {
-      const imageOpacity = seg < 1 ? 0 : seg < 2 ? smoothstep(0.58, 0.92, seg - 1) : 1;
+      const imageOpacity = seg < 1 ? 0 : seg < 2 ? smoothstep(0.56, 0.86, seg - 1) : 1;
       projectsImage.style.opacity = imageOpacity.toFixed(3);
       projectsImage.style.transform = `scale(${(0.96 + 0.04 * imageOpacity).toFixed(3)})`;
     }
 
-    const settle = smoothstep(0.44, 0.94, segLocal);
+    const settle = segIndex === 0
+      ? smoothstep(0.44, 0.94, segLocal)
+      : smoothstep(0.32, 0.8, segLocal);
     const copyShiftFactor = segIndex % 2 === 0 ? settle : 1 - settle;
     let shift = 0;
     if (window.matchMedia('(min-width: 961px)').matches && showcaseStage) {

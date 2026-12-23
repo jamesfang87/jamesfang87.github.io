@@ -74,8 +74,14 @@ export const site = {
         repo: 'https://github.com/jamesfang87/placard',
         description:
           'Placard is an open-source art museum trading card game. You can photograph works in the room to mint Field Capture cards, open daily Archive packs, complete themed collections, and trade with friends.',
-        image: './the-kiss.jpg',
-        imageAlt: "Gustav Klimt's The Kiss",
+        artworks: [
+          { src: './art/the-kiss.jpg', frame: 'gold' },
+          { src: './art/starry-night.jpg', frame: 'walnut' },
+          { src: './art/girl-pearl.jpg', frame: 'ebony' },
+          { src: './art/great-wave.jpg', frame: 'lacquer' },
+          { src: './art/birth-of-venus.jpg', frame: 'ivory' },
+          { src: './art/mona-lisa.jpg', frame: 'silver' },
+        ],
       },
     ],
   },
