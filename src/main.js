@@ -9,7 +9,6 @@ import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
 import { HeroScene } from './lib/heroScene.js';
 import { ResearchViewer } from './lib/researchViewer.js';
-import { initProjectsGlyph } from './lib/projectsGlyph.js';
 import { initProjectsText } from './lib/projectsText.js';
 import {
   escapeHtml as esc,
@@ -20,7 +19,7 @@ import {
 
 function renderHero() {
   return `
-    <section class="hero" id="top" data-hero aria-label="Interactive 3D scan of a room with a reconstructed person">
+    <section class="hero" id="top" data-hero aria-label="Interactive 3D scene with a reconstructed person">
       <div class="hero-stage" data-hero-stage>
         <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
         <a class="hero-credit" href="#reference" aria-label="Visualization from OmniEgoCap; see reference 1">Visualization from <span class="cite-mark">[1]</span></a>
@@ -120,7 +119,6 @@ function renderProjects() {
             </header>
             <div class="showcase-stage" data-showcase-stage>
               <div class="showcase-visual" data-projects-slot aria-hidden="true"></div>
-              <canvas class="projects-glyph-canvas" data-projects-canvas aria-hidden="true"></canvas>
               <div class="projects-copy" data-projects-copy>
                 <div class="copy-static" data-copy-static>
                   ${projects.items.map((item, i) => projectCopyState(item, i)).join('')}
@@ -228,7 +226,7 @@ function init() {
   app.innerHTML = renderApp(reduced);
   document.body.classList.add('is-ready');
 
-  // ── Hero: opening point cloud + scroll-revealed intro ──────────
+  // ── Hero: opening 3D scene + scroll-revealed intro ─────────────
   const heroSection = app.querySelector('[data-hero]');
   const heroStage = app.querySelector('[data-hero-stage]');
   let heroScene = null;
@@ -238,7 +236,7 @@ function init() {
       canvas: heroStage.querySelector('[data-hero-canvas]'),
     });
   } catch (error) {
-    console.warn('Hero point cloud could not start:', error);
+    console.warn('Hero 3D scene could not start:', error);
     heroStage.classList.add('is-fallback');
   }
 
@@ -283,22 +281,19 @@ function init() {
     });
   }
 
-  // ── Projects: scroll-driven point-cloud + text morph ────────────
+  // ── Projects: scroll-driven text morph ──────────────────────────
   const projectsTrack = app.querySelector('[data-projects-track]');
   const projectsSticky = app.querySelector('[data-projects-sticky]');
   const showcaseStage = app.querySelector('[data-showcase-stage]');
   const projectsCopy = app.querySelector('[data-projects-copy]');
-  const projectsGlyph = showcaseStage ? initProjectsGlyph(showcaseStage) : null;
   const projectsText = projectsCopy ? initProjectsText(projectsCopy, reduced) : null;
   const projectLinks = [...app.querySelectorAll('[data-project-link]')];
-  let projectsWasInView = false;
   const updateProjectsScroll = () => {
     if (!projectsTrack) return;
     const stickyH = projectsSticky?.offsetHeight || window.innerHeight;
     const span = Math.max(1, projectsTrack.offsetHeight - stickyH);
     const rect = projectsTrack.getBoundingClientRect();
     const p = clamp(-rect.top / span, 0, 1);
-    projectsGlyph?.setProgress(p);
     projectsText?.setProgress(p);
     const activeProject = p >= 0.5 ? 1 : 0;
     projectLinks.forEach((link, i) => {
@@ -320,11 +315,6 @@ function init() {
         : 'translate3d(0, 0, 0)';
     }
 
-    const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.15;
-    if (inView && !projectsWasInView) {
-      projectsGlyph?.assemble();
-    }
-    projectsWasInView = inView;
   };
 
   // ── Music: click-to-play YouTube facade (privacy-enhanced embed) ──
@@ -399,7 +389,7 @@ function init() {
     revealEls.forEach((el) => revealIO.observe(el));
   }
 
-  // ── Pause the hero cloud when off screen or the tab is hidden ──
+  // ── Pause the hero scene when off screen or the tab is hidden ──
   let heroInView = true;
   const syncHero = () => heroScene?.setWanted(heroInView && !document.hidden);
 

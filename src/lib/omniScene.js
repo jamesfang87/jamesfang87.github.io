@@ -21,15 +21,13 @@ export function omniBaseUrl() {
 }
 
 /**
- * Loads one capture: 100-frame delta-encoded SMPL motion, faces, and the room scan.
+ * Loads one capture: 100-frame delta-encoded SMPL motion and faces.
  */
 export async function loadOmniClip(baseUrl, key, meta, options = {}) {
   const info = meta.clips[key];
-  const roomKey = options.roomKey || key;
-  const [meshBuf, facesBuf, roomBuf] = await Promise.all([
+  const [meshBuf, facesBuf] = await Promise.all([
     fetchGz(`${baseUrl}${key}_mesh.bin.gz`),
     fetch(`${baseUrl}${key}_faces.bin`).then((r) => r.arrayBuffer()),
-    fetchGz(`${baseUrl}${roomKey}_room.bin.gz`),
   ]);
   const F = info.frames, V = info.verts;
   const raw = new Int16Array(meshBuf);
@@ -61,7 +59,7 @@ export async function loadOmniClip(baseUrl, key, meta, options = {}) {
     footX[f] = sx / Math.max(1, cnt); footZ[f] = sz / Math.max(1, cnt);
   }
 
-  // Optional placement: move a motion sequence into another scanned room.
+  // Optional placement: move a motion sequence into another position.
   const pl = options.placement;
   if (pl) {
     const scale = pl.scale ?? 1;
@@ -102,118 +100,9 @@ export async function loadOmniClip(baseUrl, key, meta, options = {}) {
   return {
     mesh, worldFrames: mesh, frames: F, verts: V,
     faces: new Uint16Array(facesBuf),
-    room: new Int16Array(roomBuf),
     camPos, camYaw, footX, footZ,
     nose: info.nose, ear_l: info.ear_l, ear_r: info.ear_r,
   };
-}
-
-/* ── Room scan point cloud ────────────────────────────────────── */
-
-function hash01(n) {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function buildRoomArrays(raw, room) {
-  const n = raw.length / 3;
-  const st = room.stage;
-  const main = [], mainSeed = [], dust = [], dustSeed = [];
-  for (let i = 0; i < n; i++) {
-    const x = raw[i * 3] * 0.001, y = raw[i * 3 + 1] * 0.001, z = raw[i * 3 + 2] * 0.001;
-    if (z > room.zMax || y < room.yMin) continue;
-    if (room.xMin != null && x < room.xMin) continue;
-    const r1 = hash01(i * 1.37 + 1), r2 = hash01(i * 2.11 + 5);
-    if (x > st.x0 && x < st.x1 && z > st.z0 && z < st.z1 && y > st.yMin) {
-      if (r1 < room.dustFrac && (room.dustYMax == null || y <= room.dustYMax)) {
-        dust.push(x, y, z); dustSeed.push(hash01(i * 3.3));
-      }
-      continue;
-    }
-    if (z < room.foregroundZ) {
-      if (room.thinFrac > 0 && z > room.thinZ && y < room.thinY && r2 < room.thinFrac) continue;
-      main.push(x, y, z); mainSeed.push(hash01(i * 4.7));
-    } else if (r1 < room.foregroundKeep) {
-      if (room.foregroundXMin != null && x < room.foregroundXMin) continue;
-      dust.push(x, y, z); dustSeed.push(hash01(i * 5.1));
-    }
-  }
-  return {
-    main: new Float32Array(main), mainSeed: new Float32Array(mainSeed),
-    dust: new Float32Array(dust), dustSeed: new Float32Array(dustSeed),
-  };
-}
-
-const POINT_VERT = /* glsl */ `
-  attribute float aSeed;
-  uniform float uSize, uScale, uMin, uMax, uTime;
-  uniform vec3 uFocus, uLow, uMid, uHigh, uFloor;
-  uniform float uFocusStart, uFocusEnd, uFogStart, uFogRange, uNearStart, uNearEnd, uMinAlpha, uTwinkle;
-  varying float vAlpha;
-  varying vec3 vCol;
-  void main() {
-    vec3 p = position;
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_Position = projectionMatrix * mv;
-    float depth = -mv.z;
-    float d = distance(p.xz, uFocus.xz);
-    float focus = 1.0 - smoothstep(uFocusStart, uFocusEnd, d);
-    float h = clamp(p.y / 2.0, 0.0, 1.0);
-    vec3 col = mix(uLow, uMid, smoothstep(0.0, 0.45, h));
-    col = mix(col, uHigh, smoothstep(0.45, 1.0, h));
-    col = mix(uFloor, col, smoothstep(0.03, 0.32, p.y));
-    col *= 0.72 + 0.5 * focus + 0.12 * (aSeed - 0.5);
-    vCol = col;
-    float fog = 1.0 - smoothstep(uFogStart, uFogStart + uFogRange, depth);
-    float nearFade = smoothstep(uNearStart, uNearEnd, depth);
-    float twinkle = 1.0 + uTwinkle * sin(uTime * 1.4 + aSeed * 20.0);
-    vAlpha = mix(uMinAlpha, 0.98, focus) * fog * nearFade;
-    gl_PointSize = clamp(uSize * uScale * (0.75 + 0.55 * aSeed) * twinkle / max(1.0, depth), uMin, uMax);
-  }`;
-
-const POINT_FRAG = /* glsl */ `
-  varying float vAlpha;
-  varying vec3 vCol;
-  void main() {
-    float r = length(gl_PointCoord - 0.5);
-    if (r > 0.5) discard;
-    float edge = 1.0 - smoothstep(0.16, 0.5, r);
-    gl_FragColor = vec4(vCol, vAlpha * edge);
-    #include <colorspace_fragment>
-  }`;
-
-function makePointMaterial(roomShader, kind, shared) {
-  const s = roomShader;
-  const isMain = kind === 'main';
-  const mat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      uSize: { value: isMain ? s.uSize : s.dustSize },
-      uScale: shared.uScale,
-      uMin: { value: 1.2 * shared.dpr.value },
-      uMax: { value: (isMain ? s.uMax : s.dustMax) * shared.dpr.value },
-      uFocus: { value: new THREE.Vector3(...s.focus) },
-      uLow: { value: new THREE.Color(s.low) },
-      uMid: { value: new THREE.Color(s.mid) },
-      uHigh: { value: new THREE.Color(s.high) },
-      uFloor: { value: new THREE.Color(s.floor) },
-      uFocusStart: { value: s.focusStart },
-      uFocusEnd: { value: s.focusEnd },
-      uFogStart: { value: s.fogStart },
-      uFogRange: { value: s.fogRange },
-      uNearStart: { value: s.nearStart },
-      uNearEnd: { value: s.nearEnd },
-      uMinAlpha: { value: s.minAlpha },
-      uTwinkle: { value: shared.reduced ? 0 : s.twinkle },
-      uTime: shared.uTime,
-    },
-    vertexShader: POINT_VERT,
-    fragmentShader: POINT_FRAG,
-  });
-  mat.userData.baseMin = 1.2;
-  mat.userData.baseMax = isMain ? s.uMax : s.dustMax;
-  return mat;
 }
 
 const PALETTES = {
@@ -222,7 +111,7 @@ const PALETTES = {
 };
 
 /**
- * A single reconstructed person moving through a real scanned room.
+ * A single reconstructed person moving through space.
  * Used both for the opening hero scene and the research viewer.
  */
 export class SinglePersonScene {
@@ -274,10 +163,8 @@ export class SinglePersonScene {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.05, 90);
-    this._shared = { uScale: { value: 1000 }, uTime: { value: 0 }, dpr: { value: this.dpr }, reduced };
 
     this._buildLights();
-    this._buildRooms();
     this._buildPerson(palette, axes);
     if (interactive) this._bindOrbit();
     this._ro = new ResizeObserver(() => this.resize());
@@ -300,29 +187,6 @@ export class SinglePersonScene {
     const fill = new THREE.DirectionalLight(0xffbe9a, 0.9);
     fill.position.set(6, 1.2, 4);
     this.scene.add(fill);
-  }
-
-  _buildRooms() {
-    this.roomGroups = {};
-    for (const [name, v] of Object.entries(this.variants)) {
-      const arr = buildRoomArrays(this.clip.room, v.room);
-      const group = new THREE.Group();
-      for (const kind of ['main', 'dust']) {
-        const pos = kind === 'main' ? arr.main : arr.dust;
-        const seed = kind === 'main' ? arr.mainSeed : arr.dustSeed;
-        if (!pos.length) continue;
-        const mat = makePointMaterial(v.room.shader, kind, this._shared);
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-        const p = new THREE.Points(geo, mat);
-        p.frustumCulled = false;
-        group.add(p);
-      }
-      group.visible = false;
-      this.roomGroups[name] = group;
-      this.scene.add(group);
-    }
   }
 
   _buildPerson(palette, axes) {
@@ -427,8 +291,6 @@ export class SinglePersonScene {
   setVariant(name, initial = false) {
     if (!this.variants[name]) return;
     this.variant = name;
-    for (const [k, g] of Object.entries(this.roomGroups)) g.visible = k === name;
-    this._updatePointScale();
     if (!initial) {
       this.resize();
       this._render();
@@ -451,20 +313,6 @@ export class SinglePersonScene {
     };
   }
 
-  _updatePointScale() {
-    const v = this.variants[this.variant];
-    const fov = this._effectiveCam?.fov ?? v.camera.fov ?? v.camera.fit?.fov ?? 36;
-    const fovRad = (fov * Math.PI) / 360;
-    this._shared.uScale.value = ((this.h || 1) * this.dpr) / (2 * Math.tan(fovRad));
-    for (const g of Object.values(this.roomGroups)) {
-      for (const p of g.children) {
-        if (!p.material?.uniforms?.uMax) continue;
-        p.material.uniforms.uMin.value = p.material.userData.baseMin * this.dpr;
-        p.material.uniforms.uMax.value = p.material.userData.baseMax * this.dpr;
-      }
-    }
-  }
-
   resize() {
     const host = this.canvas.parentElement || this.canvas;
     const rect = host.getBoundingClientRect();
@@ -480,8 +328,6 @@ export class SinglePersonScene {
     this.camera.aspect = aspect;
     this.camera.fov = this._effectiveCam.fov;
     this.camera.updateProjectionMatrix();
-    this._shared.dpr.value = this.dpr;
-    this._updatePointScale();
     if (!this.active) this._render();
   }
 
@@ -551,7 +397,6 @@ export class SinglePersonScene {
       tz + r * Math.cos(el) * Math.cos(az),
     );
     this.camera.lookAt(tx, ty, tz);
-    this._shared.uTime.value = this.time;
     this.renderer.render(this.scene, this.camera);
   }
 

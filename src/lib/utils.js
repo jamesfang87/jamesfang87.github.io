@@ -16,7 +16,7 @@ export const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 export const damp = (current, target, lambda, dt) =>
   lerp(current, target, 1 - Math.exp(-lambda * dt));
 
-/** Small deterministic PRNG so the point clouds look the same every visit. */
+/** Small deterministic PRNG so animations look the same every visit. */
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function rand() {

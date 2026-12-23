@@ -3,9 +3,9 @@ import { loadOmniClip, omniBaseUrl, SinglePersonScene } from './omniScene.js';
 import { HERO_VARIANTS, HERO_LOOP, HERO_CLIP } from './omniConfigs.js';
 
 /**
- * Opening hero: a real scanned room with one reconstructed person (Aria Stereo
- * capture), draggable to orbit. Scrolling shifts the view aside so the name and
- * "CS @ UT Austin" can slide in.
+ * Opening hero: one reconstructed person (Aria Stereo capture), draggable to
+ * orbit. Scrolling shifts the view aside so the name and "CS @ UT Austin" can
+ * slide in.
  */
 export class HeroScene {
   constructor({ stage, canvas }) {

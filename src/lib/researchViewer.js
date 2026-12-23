@@ -8,8 +8,8 @@ import {
 } from './omniConfigs.js';
 
 /**
- * Research figure: one reconstructed person walking through a real scanned
- * office (Aria RGB capture). Interactive 4D: drag to orbit, play/pause, scrub.
+ * Research figure: one reconstructed person walking (Aria RGB capture).
+ * Interactive 4D: drag to orbit, play/pause, scrub.
  */
 export class ResearchViewer {
   constructor({ root, reduced = prefersReducedMotion() }) {

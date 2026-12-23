@@ -1,7 +1,7 @@
 {
   "name": "point-of-view",
   "version": "1.0.0",
-  "description": "A personal portfolio with a live 3D point cloud and an interactive ego ↔ exo action explorer.",
+  "description": "A personal portfolio with live 3D scenes and an interactive ego ↔ exo action explorer.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
