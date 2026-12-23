@@ -9,6 +9,7 @@ import { site } from './data/site.js';
 import { renderHeader, renderConnect, icons } from './shared.js';
 import { initProjectsGlyph } from './lib/projectsGlyph.js';
 import { initTextMorph } from './lib/textMorph.js';
+import { ResearchVisual } from './lib/researchVisual.js';
 import {
   escapeHtml as esc,
   prefersReducedMotion,
@@ -51,6 +52,14 @@ function renderResearch() {
             <div class="research-morph" data-research-copy>
               <div class="copy-static">
                 ${states}
+              </div>
+            </div>
+            <div class="research-visual reveal" data-research-visual aria-hidden="true">
+              <canvas class="research-visual-canvas" data-research-canvas></canvas>
+              <div class="research-visual-tags">
+                <span class="rv-tag rv-tag--a" data-rv-tag="a">ego ↔ exo · view-invariant</span>
+                <span class="rv-tag rv-tag--b" data-rv-tag="b">signing → language</span>
+                <span class="rv-tag rv-tag--meta">fig. 02</span>
               </div>
             </div>
           </div>
@@ -180,6 +189,14 @@ function init() {
   const researchTrack = app.querySelector('[data-research-track]');
   const researchSticky = app.querySelector('[data-research-sticky]');
   const researchStates = [...app.querySelectorAll('[data-research-state]')];
+  const researchVisualRoot = app.querySelector('[data-research-visual]');
+  const researchVisual = researchVisualRoot
+    ? new ResearchVisual({
+        root: researchVisualRoot,
+        canvas: researchVisualRoot.querySelector('[data-research-canvas]'),
+        reduced,
+      })
+    : null;
   const updateResearchScroll = () => {
     if (!researchTrack || researchStates.length < 2) return;
     const stickyH = researchSticky?.offsetHeight || window.innerHeight;
@@ -190,6 +207,7 @@ function init() {
     const inn = reduced ? (p < 0.5 ? 0 : 1) : smoothstep(0.5, 0.68, p);
     researchStates[0].style.opacity = out.toFixed(3);
     researchStates[1].style.opacity = inn.toFixed(3);
+    researchVisual?.setProgress(smoothstep(0.28, 0.72, p));
   };
 
   // ── Projects: scroll-driven point-cloud glyph + text morph ──────

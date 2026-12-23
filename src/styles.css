@@ -629,6 +629,79 @@ section[id] {
   position: relative;
 }
 
+/* Animated visual under the research copy */
+.research-visual {
+  position: relative;
+  height: clamp(210px, 30svh, 330px);
+  margin-top: clamp(24px, 3.4vw, 44px);
+  border-radius: 22px;
+  border: 1px solid rgba(241, 237, 229, 0.1);
+  background:
+    radial-gradient(ellipse 44% 95% at 32% 52%, rgba(46, 82, 158, 0.22), transparent 68%),
+    radial-gradient(ellipse 36% 80% at 82% 48%, rgba(147, 174, 255, 0.06), transparent 72%),
+    linear-gradient(180deg, #0c0f16 0%, #080a0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(241, 237, 229, 0.04),
+    0 34px 70px -52px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+}
+
+.research-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(241, 237, 229, 0.14) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, rgba(0, 0, 0, 0.8), transparent 82%);
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, rgba(0, 0, 0, 0.8), transparent 82%);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.research-visual-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.research-visual-tags {
+  position: absolute;
+  inset: 14px 18px auto;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(190, 204, 255, 0.68);
+}
+
+.rv-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+
+.rv-tag--a {
+  opacity: 1;
+}
+
+.rv-tag--b {
+  opacity: 0;
+  color: rgba(210, 221, 255, 0.8);
+}
+
+.rv-tag--meta {
+  left: auto;
+  right: 0;
+  color: rgba(241, 237, 229, 0.38);
+}
+
 .research-head {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
@@ -1630,6 +1703,10 @@ section[id] {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 18px;
+  }
+
+  .research-visual {
+    height: clamp(200px, 27svh, 260px);
   }
 
   .research-title {
