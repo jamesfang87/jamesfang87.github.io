@@ -150,7 +150,7 @@ function renderMusic() {
           <div class="music-stage" data-music-deck>
             <div class="music-vinyl" aria-hidden="true">
               <div class="music-vinyl-disc">
-                <span class="music-vinyl-label">Ysaÿe<em>Obsession</em></span>
+                <span class="music-vinyl-label">Ysaÿe<em>"Obsession"</em></span>
               </div>
             </div>
             <div class="music-media" data-music-media>
@@ -203,7 +203,7 @@ function init() {
     researchStates[0].style.opacity = out.toFixed(3);
     researchStates[1].style.opacity = inn.toFixed(3);
   };
-  const RESEARCH_SPAN = 48;
+  const RESEARCH_SPAN = 32;
   const syncResearchTrack = () => {
     if (!researchTrack || !researchSticky) return;
     researchTrack.style.height = `${researchSticky.offsetHeight + RESEARCH_SPAN}px`;

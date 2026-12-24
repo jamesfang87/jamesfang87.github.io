@@ -30,6 +30,8 @@
   --pad: clamp(20px, 4vw, 56px);
   --container: 1320px;
   --header-h: 78px;
+  --research-gap: clamp(80px, 8.6svh, 88px);
+  --research-span: 32px;
 }
 
 *,
@@ -563,6 +565,7 @@ section[id] {
 /* ── Research: scroll-driven morph between labs ──────────────── */
 
 .research-hero {
+  --research-sticky-top: calc(var(--header-h) + var(--research-gap));
   position: relative;
   padding: 0;
   background: var(--ink);
@@ -570,7 +573,7 @@ section[id] {
 }
 
 section.research-hero {
-  scroll-margin-top: clamp(92px, 10svh, 104px);
+  scroll-margin-top: calc(var(--research-sticky-top) + var(--research-span));
 }
 
 .research-track {
@@ -596,7 +599,7 @@ section.research-hero {
 
 .research-sticky {
   position: sticky;
-  top: clamp(92px, 10svh, 104px);
+  top: var(--research-sticky-top);
   padding: 0;
 }
 
@@ -687,7 +690,7 @@ section.research-hero {
   flex-direction: column;
   justify-content: flex-start;
   box-sizing: border-box;
-  padding-top: clamp(86px, 9svh, 98px);
+  padding-top: var(--research-gap);
 }
 
 .projects .section-head {
@@ -749,11 +752,11 @@ section.research-hero {
 }
 
 .placard-card {
-  --w: clamp(124px, 10.8vw, 152px);
-  --pivot: 78px;
+  --w: clamp(112px, 9.2vw, 132px);
+  --pivot: 140px;
   position: absolute;
   left: 50%;
-  bottom: 26px;
+  bottom: 95px;
   width: var(--w);
   aspect-ratio: 0.71;
   margin: 0;
@@ -765,12 +768,12 @@ section.research-hero {
     scale(var(--s, 1));
 }
 
-.placard-card--1 { --rot: -48deg; --x: -22px; --y: -8px; --s: 0.92; z-index: 1; }
-.placard-card--2 { --rot: -33deg; --x: -10px; --y: -50px; --s: 1.03; z-index: 3; }
-.placard-card--3 { --rot: -20deg; --x: -2px; --y: 8px; --s: 0.95; z-index: 6; }
-.placard-card--4 { --rot: 3deg; --x: 8px; --y: -28px; --s: 1.06; z-index: 4; }
-.placard-card--5 { --rot: 17deg; --x: 16px; --y: 20px; --s: 0.91; z-index: 2; }
-.placard-card--6 { --rot: 47deg; --x: 26px; --y: -6px; --s: 1.02; z-index: 5; }
+.placard-card--1 { --rot: -44deg; --x: -18px; --y: -8px; --s: 0.93; z-index: 1; }
+.placard-card--2 { --rot: -29deg; --x: -8px; --y: -42px; --s: 1.03; z-index: 3; }
+.placard-card--3 { --rot: -18deg; --x: -2px; --y: 10px; --s: 0.95; z-index: 6; }
+.placard-card--4 { --rot: 3deg; --x: 8px; --y: -30px; --s: 1.06; z-index: 4; }
+.placard-card--5 { --rot: 15deg; --x: 14px; --y: 22px; --s: 0.92; z-index: 2; }
+.placard-card--6 { --rot: 44deg; --x: 20px; --y: -6px; --s: 1.02; z-index: 5; }
 
 .placard-frame {
   --f1: #f7e3a4;
@@ -1025,10 +1028,6 @@ section.research-hero {
 }
 
 @media (min-width: 961px) and (max-height: 720px) {
-  .projects-sticky {
-    padding-top: 88px;
-  }
-
   .projects .section-head {
     margin-bottom: 16px;
   }
@@ -1768,10 +1767,6 @@ section.research-hero {
 }
 
 @media (max-width: 960px) {
-  .projects-sticky {
-    padding-top: 88px;
-  }
-
   .music-deck {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
@@ -1802,13 +1797,13 @@ section.research-hero {
   }
 
   .placard-fan {
-    --spread: 0.55;
+    --spread: 0.45;
   }
 
   .placard-card {
-    --w: clamp(82px, 21vw, 104px);
-    --pivot: 32px;
-    bottom: 14px;
+    --w: clamp(74px, 20vw, 88px);
+    --pivot: clamp(64px, 20vw, 80px);
+    bottom: clamp(48px, 13svh, 60px);
   }
 
   .placard-frame {
