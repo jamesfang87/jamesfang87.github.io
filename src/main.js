@@ -44,8 +44,8 @@ function renderResearch() {
     </div>`).join('');
   return `
     <section class="research-hero research-hero--inline" id="research" aria-labelledby="research-title">
-      <div class="research-track" data-research-track>
-        <div class="research-sticky" data-research-sticky>
+      <div class="research-track">
+        <div class="research-sticky">
           <div class="container">
             <p class="section-kicker research-kicker reveal"><span class="index">(02)</span><span class="kicker-label">${esc(research.kicker)}</span><span class="rule"></span></p>
             <div class="research-morph" data-research-copy>
@@ -187,32 +187,21 @@ function init() {
   app.innerHTML = renderApp(reduced);
   document.body.classList.add('is-ready');
 
-  // ── Research: scroll-driven in-place swap between labs ──────────
-  const researchTrack = app.querySelector('[data-research-track]');
-  const researchSticky = app.querySelector('[data-research-sticky]');
+  // ── Research: centered section with a small scroll-driven crossfade ──
+  const researchHero = app.querySelector('#research');
   const researchStates = [...app.querySelectorAll('[data-research-state]')];
   const updateResearchScroll = () => {
-    if (!researchTrack || researchStates.length < 2) return;
-    const stickyH = researchSticky?.offsetHeight || window.innerHeight;
-    const stickyTop = parseFloat(getComputedStyle(researchSticky).top) || 0;
-    const span = Math.max(1, researchTrack.offsetHeight - stickyH);
-    const rect = researchTrack.getBoundingClientRect();
-    const p = clamp((stickyTop - rect.top) / span, 0, 1);
+    if (!researchHero || researchStates.length < 2) return;
+    const rect = researchHero.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const start = parseFloat(getComputedStyle(researchHero).scrollMarginTop) || 0;
+    const distance = Math.max(100, Math.min(180, vh * 0.18));
+    const p = clamp((start - rect.top) / distance, 0, 1);
     const out = reduced ? (p < 0.5 ? 1 : 0) : 1 - smoothstep(0.32, 0.5, p);
     const inn = reduced ? (p < 0.5 ? 0 : 1) : smoothstep(0.5, 0.68, p);
     researchStates[0].style.opacity = out.toFixed(3);
     researchStates[1].style.opacity = inn.toFixed(3);
   };
-  const RESEARCH_SPAN = 32;
-  const syncResearchTrack = () => {
-    if (!researchTrack || !researchSticky) return;
-    researchTrack.style.height = `${researchSticky.offsetHeight + RESEARCH_SPAN}px`;
-    updateResearchScroll();
-  };
-  if ('ResizeObserver' in window && researchSticky) {
-    new ResizeObserver(syncResearchTrack).observe(researchSticky);
-  }
-  syncResearchTrack();
 
   // ── Projects: scroll-driven point-cloud glyph + text morph ──────
   const projectsTrack = app.querySelector('[data-projects-track]');
@@ -251,9 +240,11 @@ function init() {
       projectsGlyphCanvas.style.opacity = glyphOpacity.toFixed(3);
     }
     if (projectsImage) {
-      const imageOpacity = seg < 1 ? 0 : seg < 2 ? smoothstep(0.56, 0.86, seg - 1) : 1;
+      const imageOpacity = seg < 1 ? 0 : seg < 2 ? smoothstep(0.56, 0.86, segLocal) : 1;
+      const fan = seg < 1 ? 0 : seg < 2 ? smoothstep(0.52, 0.98, segLocal) : 1;
       projectsImage.style.opacity = imageOpacity.toFixed(3);
       projectsImage.style.transform = `scale(${(0.96 + 0.04 * imageOpacity).toFixed(3)})`;
+      projectsImage.style.setProperty('--fan', fan.toFixed(3));
     }
 
     const settle = segIndex === 0

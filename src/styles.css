@@ -562,10 +562,9 @@ section[id] {
   transform: translate(2px, -2px);
 }
 
-/* ── Research: scroll-driven morph between labs ──────────────── */
+/* ── Research: compact, centered morph between labs ─────────── */
 
 .research-hero {
-  --research-sticky-top: calc(var(--header-h) + var(--research-gap));
   position: relative;
   padding: 0;
   background: var(--ink);
@@ -573,34 +572,15 @@ section[id] {
 }
 
 section.research-hero {
-  scroll-margin-top: calc(var(--research-sticky-top) + var(--research-span));
+  scroll-margin-top: clamp(110px, calc(50svh - 185px), 400px);
 }
 
 .research-track {
   position: relative;
-  height: 240px;
-  background:
-    radial-gradient(ellipse 56% 48% at 50% 44%, rgba(46, 82, 158, 0.3), transparent 68%),
-    radial-gradient(ellipse 24% 30% at 84% 56%, rgba(255, 178, 122, 0.06), transparent 72%),
-    var(--ink);
-}
-
-.research-track::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(241, 237, 229, 0.12) 1px, transparent 1.2px);
-  background-size: 38px 38px;
-  -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(0, 0, 0, 0.75), transparent 80%);
-  mask-image: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(0, 0, 0, 0.75), transparent 80%);
-  opacity: 0.26;
-  pointer-events: none;
 }
 
 .research-sticky {
-  position: sticky;
-  top: var(--research-sticky-top);
-  padding: 0;
+  padding: clamp(72px, 8svh, 96px) 0;
 }
 
 .research-sticky .container {
@@ -754,6 +734,7 @@ section.research-hero {
 .placard-card {
   --w: clamp(112px, 9.2vw, 132px);
   --pivot: 140px;
+  --s0: 0.84;
   position: absolute;
   left: 50%;
   bottom: 95px;
@@ -763,9 +744,12 @@ section.research-hero {
   transform-origin: 50% calc(100% + var(--pivot));
   transform:
     translateX(-50%)
-    translate(calc(var(--x, 0px) * var(--spread)), calc(var(--y, 0px) * var(--spread)))
-    rotate(var(--rot, 0deg))
-    scale(var(--s, 1));
+    translate(
+      calc(var(--x, 0px) * var(--spread) * var(--fan, 1)),
+      calc(var(--y, 0px) * var(--spread) * var(--fan, 1))
+    )
+    rotate(calc(var(--rot, 0deg) * var(--fan, 1)))
+    scale(calc(var(--s0) + (var(--s, 1) - var(--s0)) * var(--fan, 1)));
 }
 
 .placard-card--1 { --rot: -44deg; --x: -18px; --y: -8px; --s: 0.93; z-index: 1; }
